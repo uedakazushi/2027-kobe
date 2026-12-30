@@ -1,0 +1,15 @@
+build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.pdf
+*.snm
+*.synctex*
+*.toc
+*.vrb
+.DS_Store

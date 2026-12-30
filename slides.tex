@@ -1,0 +1,1145 @@
+\RequirePackage{fix-cm}
+\documentclass[aspectratio=169,10pt,unicode]{beamer}
+
+% 標準の TeX Live / MacTeX に含まれる LuaTeX-ja と原ノ味フォントを使用する。
+% 個人のホームディレクトリや OS 固有のフォントパスは指定しない。
+\usepackage{luatexja}
+\usepackage[haranoaji,deluxe]{luatexja-preset}
+\renewcommand{\kanjifamilydefault}{\gtdefault}
+
+\usefonttheme[onlymath]{serif}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.markings,backgrounds,fit}
+\usepackage[most]{tcolorbox}
+\usepackage{appendixnumberbeamer}
+
+% ------------------------------------------------------------------
+% カラースキームと Beamer テンプレート設定
+% ------------------------------------------------------------------
+\definecolor{PrimaryNavy}{RGB}{23,55,94}
+\definecolor{SecondaryBlue}{RGB}{44,92,148}
+\definecolor{AccentCrimson}{RGB}{168,48,38}
+\definecolor{LeanTeal}{RGB}{22,104,83}
+\definecolor{WarmAmber}{RGB}{168,108,16}
+\definecolor{DarkText}{RGB}{32,37,43}
+\definecolor{MutedGray}{RGB}{105,115,128}
+\definecolor{SoftBg}{RGB}{244,247,251}
+\definecolor{AlertBg}{RGB}{252,244,243}
+\definecolor{LeanBg}{RGB}{241,249,246}
+\definecolor{BorderNavy}{RGB}{190,205,224}
+\definecolor{BorderCrimson}{RGB}{228,185,180}
+\definecolor{BorderTeal}{RGB}{178,214,203}
+
+\setbeamercolor{normal text}{fg=DarkText,bg=white}
+\setbeamercolor{structure}{fg=PrimaryNavy}
+\setbeamercolor{alerted text}{fg=AccentCrimson}
+\setbeamercolor{example text}{fg=LeanTeal}
+\setbeamercolor{frametitle}{fg=white,bg=PrimaryNavy}
+\setbeamercolor{title}{fg=white,bg=PrimaryNavy}
+\setbeamercolor{subtitle}{fg=white!90!BorderNavy}
+\setbeamercolor{itemize item}{fg=PrimaryNavy}
+\setbeamercolor{itemize subitem}{fg=SecondaryBlue}
+\setbeamercolor{enumerate item}{fg=PrimaryNavy}
+\setbeamercolor{enumerate subitem}{fg=SecondaryBlue}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{enumerate items}[default]
+\setbeamersize{text margin left=7.5mm,text margin right=7.5mm}
+
+\setbeamerfont{frametitle}{size=\normalsize,series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\scriptsize,series=\mdseries}
+
+% フレームタイトル（1行に確実に収め、右上に短い節見出しを表示）
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=6.8mm,dp=2.0mm,leftskip=7.5mm,rightskip=7.5mm]{frametitle}%
+    {\fontsize{11.2pt}{13.5pt}\selectfont\bfseries\insertframetitle}%
+    \hfill%
+    {\scriptsize\normalfont\color{white!82!BorderNavy}\insertsectionhead}%
+  \end{beamercolorbox}%
+}
+
+% フッター
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=\paperwidth,ht=4.4mm,dp=1.4mm,leftskip=7.5mm,rightskip=7.5mm]{footline}%
+      {\color{BorderNavy}\hrule height 0.4pt}\vspace{0.8mm}%
+      \scriptsize\color{MutedGray}%
+      標準の $S^3\times S^3$ 上の正則体積形式とその Lean 形式化%
+      \hfill%
+      植田 一石\quad|\quad\texttt{s3xs3-lean}%
+      \hfill%
+      \insertframenumber{} / \inserttotalframenumber%
+    \end{beamercolorbox}%
+  }%
+}
+
+% リストと数式の余白をスライド向けに調整
+\setlength{\leftmargini}{1.35em}
+\setlength{\leftmarginii}{1.2em}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{3.5pt}%
+  \setlength{\belowdisplayskip}{3.5pt}%
+  \setlength{\abovedisplayshortskip}{2pt}%
+  \setlength{\belowdisplayshortskip}{2pt}%
+}
+
+% ------------------------------------------------------------------
+% ボックス環境（定理・命題・Lean コード）
+% ------------------------------------------------------------------
+\tcbset{
+  basecard/.style={
+    enhanced,
+    arc=2pt,
+    boxrule=0.6pt,
+    left=2.5mm,right=2.5mm,top=1.2mm,bottom=1.2mm,
+    boxsep=0.35mm,
+    fonttitle=\raggedright\bfseries\footnotesize,
+    fontupper=\raggedright,
+    toptitle=0.85mm,bottomtitle=0.75mm
+  }
+}
+
+\newtcolorbox{thmbox}[1]{
+  basecard,
+  colback=AlertBg,
+  colframe=AccentCrimson,
+  colbacktitle=AccentCrimson,
+  coltitle=white,
+  title={#1}
+}
+
+\newtcolorbox{propbox}[1]{
+  basecard,
+  colback=SoftBg,
+  colframe=PrimaryNavy,
+  colbacktitle=PrimaryNavy,
+  coltitle=white,
+  title={#1}
+}
+
+\newtcolorbox{leanbox}[1]{
+  basecard,
+  colback=LeanBg,
+  colframe=LeanTeal,
+  colbacktitle=LeanTeal,
+  coltitle=white,
+  title={#1}
+}
+
+\newtcolorbox{notebox}{
+  enhanced,
+  arc=2pt,
+  boxrule=0.55pt,
+  colback=SoftBg,
+  colframe=BorderNavy,
+  fontupper=\raggedright,
+  left=2.6mm,right=2.6mm,top=1.2mm,bottom=1.2mm,
+  boxsep=0.3mm
+}
+
+% ------------------------------------------------------------------
+% 数学マクロ・コード表記マクロ
+% ------------------------------------------------------------------
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\Orth}{\mathrm{O}}
+\newcommand{\id}{\mathrm{id}}
+
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\lmod}[1]{{\color{LeanTeal}\texttt{\detokenize{#1}}}}
+\newcommand{\kw}[1]{{\color{PrimaryNavy}\textbf{\texttt{#1}}}}
+\newcommand{\ty}[1]{{\color{LeanTeal}\texttt{#1}}}
+
+\linespread{1.06}
+
+% ------------------------------------------------------------------
+% タイトル情報
+% ------------------------------------------------------------------
+\title{標準の \texorpdfstring{$S^3\times S^3$}{S3 x S3} 上の正則体積形式とその Lean 形式化}
+\subtitle{六つの放物変換・閉包による貼り合わせ・逆手術による構成的証明}
+\author{植田 一石（東京大学）}
+\date{\texttt{github.com/uedakazushi/s3xs3-lean}\quad (Lean \texttt{v4.35.0-rc3})}
+
+\begin{document}
+
+% ==================================================================
+% Frame 1: タイトルスライド
+% ==================================================================
+{
+\setbeamertemplate{footline}{}
+\begin{frame}
+  \vspace*{1.5mm}
+  \begin{tcolorbox}[
+    enhanced,arc=3pt,boxrule=0pt,
+    colback=PrimaryNavy,coltext=white,
+    left=6.5mm,right=6.5mm,top=5.8mm,bottom=5.8mm
+  ]
+    {\LARGE\bfseries 標準の $S^3\times S^3$ 上の正則体積形式と\\[1.8mm]
+     その Lean 形式化\par}
+    \vspace{2.8mm}
+    {\normalsize\color{white!88!BorderNavy}
+     六つの放物変換・閉包による貼り合わせ・逆手術による構成的証明\par}
+  \end{tcolorbox}
+
+  \vspace{3.5mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      {\large\bfseries 植田 一石}\quad{\normalsize（東京大学）}\\[2.8mm]
+      \footnotesize\color{MutedGray}
+      正本リポジトリ：\texttt{github.com/uedakazushi/s3xs3-lean}\\
+      原論文（別稿）：\texttt{github.com/uedakazushi/reids-fantasy}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{leanbox}{到達定理（\texttt{Bridge/Final.lean}）}
+        {\footnotesize\ttfamily
+        \kw{theorem} S3xS3.exists\_k\_trivial :\\
+        \hspace*{1.2em}\ty{S3xS3.Target}\par}
+        \vspace{1.2mm}
+        {\scriptsize
+        追加仮定なし・141 モジュール（19,916 行）\\
+        依存公理：\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}}
+      \end{leanbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+}
+
+% ==================================================================
+% Frame 2: 講演の構成
+% ==================================================================
+\begin{frame}{講演の構成}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{propbox}{前半：複素解析モデルの構成}
+        \footnotesize
+        \begin{enumerate}\setlength{\itemsep}{1.3mm}
+          \item \textbf{問題設定と主定理}\\
+                {\scriptsize 標準積 $S^3\times S^3$，有理 Betti 数と捩れの区別，\lmod{Statement.lean}}
+          \item \textbf{標識付き十角形と二段の原始関数}\\
+                {\scriptsize Schütt--Top 多項式の 2 変数被覆，6 周回と $\tau^2+\tau+5=0$}
+          \item \textbf{閉包による貼り合わせとモデル $M$}\\
+                {\scriptsize 幅 1（5 端）・幅 19（1 端）の充填と $x=0$ の対数貼り替え}
+        \end{enumerate}
+      \end{propbox}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{propbox}{後半：整数位相・手術・検証}
+        \footnotesize
+        \begin{enumerate}\setcounter{enumi}{3}\setlength{\itemsep}{1.3mm}
+          \item \textbf{単連結性と整数ホモロジー}\\
+                {\scriptsize 普遍被覆の切断，普遍 2-コサイクル $C_2/\partial C_3$，周期層と $\chi=0$}
+          \item \textbf{原始類の手術・$S^6$ 判定・逆手術}\\
+                {\scriptsize 枠付き $S^3$ 手術，$Y\simeq_{C^\infty} S^6$，ベルト標準化と実微分同相}
+          \item \textbf{独立命題との照合と多層カーネル検証}\\
+                {\scriptsize \lmod{Independent.lean}，\texttt{lean4lean}，分割カーネルリプレイ}
+        \end{enumerate}
+      \end{propbox}
+    \end{column}
+  \end{columns}
+
+  \vspace{1.8mm}
+  \begin{notebox}
+    \scriptsize
+    \textbf{本研究の核心：}K3 曲面の分類・Hodge 理論・一般の層コホモロジーを経由せず，\alert{\textbf{具体的な多項式・初等複素解析・小さい整数行列・特異鎖コサイクル・1 回の枠付き手術}}だけで完結する構成的別証を与え，Lean 4 で完全形式化した．
+  \end{notebox}
+\end{frame}
+
+% ==================================================================
+\section[§1 問題と主定理]{1. 問題設定と主定理}
+% ==================================================================
+
+% Frame 3: 背景と主定理
+\begin{frame}\frametitle{問題設定と主定理}
+  {\footnotesize $S^3=\{x\in\R^4:\|x\|=1\}$ とし，$S^3\times S^3$ に二つの単位球面の積の位相と標準の滑らかな構造を固定する．\par}
+
+  \vspace{1mm}
+  \begin{thmbox}{主定理（別稿定理 1.1 の存在部分 / \texttt{S3xS3.exists\_k\_trivial}）}
+    \footnotesize
+    標準の滑らかな $S^3\times S^3$ 上に複素三次元多様体の構造 $J$ と，各点で消えない正則三形式 $\eta$ が存在する．すなわち，$J$ の実アトラスと標準の積の間で恒等写像は両方向に滑らかであり，次が成り立つ：
+    \[
+      K_{(S^3\times S^3,\,J)} \simeq \OO_{(S^3\times S^3,\,J)}.
+    \]
+  \end{thmbox}
+
+  \vspace{1mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.51\textwidth}
+      \scriptsize
+      \textbf{関連する問題と整数係数の必要性}
+      \begin{itemize}\setlength{\itemsep}{0.7mm}
+        \item \textbf{MathOverflow 438252}：単連結コンパクト複素 3 次元多様体上で $K_X\simeq\OO_X$ と有理 Betti 数 $b_2=0,\,b_3=2$ を要求．
+        \item \alert{有理 Betti 数だけでは $H_2(X;\Z)$ の捩れを排除できない}（別稿定理 1.4 の $r>1$ も同じ $b_2,b_3$ をもつ）．
+        \item 標準積 $S^3\times S^3$ を得るには，整数係数での $H_2(M;\Z)=0$ と\textbf{標準積への実微分同相の構成}が不可欠．
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \scriptsize
+      \textbf{本形式化の対象範囲}
+      \begin{itemize}\setlength{\itemsep}{0.7mm}
+        \item 標準の滑らかな $S^3\times S^3$ 上の正則体積形式をもつ複素構造\textbf{一例の存在}に固定．
+        \item 代数的次元 $a(X)=1$，双有理型による無限族の区別，倉西環，正則接触構造，一般の捩れ群は本リポジトリの対象外（別稿 \texttt{reids-fantasy} で扱う）．
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Frame 4: Lean 4 での固定命題と座標判定
+\begin{frame}{固定命題 \texttt{S3xS3.Target} と座標変換則への帰着}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \begin{leanbox}{\texttt{S3xS3/Statement.lean}（依存は \texttt{mathlib} のみ）}
+        \scriptsize\ttfamily
+        \kw{abbrev} ThreeSphere := $\uparrow$(Metric.sphere (0 : $\R^4$) 1)\\
+        \kw{abbrev} SphereProduct := ThreeSphere $\times$ ThreeSphere\\
+        \kw{abbrev} ComplexModel := EuclideanSpace $\C$ (Fin 3)\\[0.8mm]
+        \kw{def} IsHolomorphicTopForm ($\eta$ : TopForm X) : \ty{Prop} :=\\
+        \hspace*{0.8em}$\forall$ p : X, ContDiffOn $\C$ $\omega$\\
+        \hspace*{1.6em}(chartCoefficient $\eta$ p) (extChartAt I p).target\\[0.8mm]
+        \kw{def} SmoothlyCompatible : \ty{Prop} :=\\
+        \hspace*{0.8em}$\exists$ d : SphereProduct $\simeq_{\mathtt{m}}$(R, P) SphereProduct,\\
+        \hspace*{1.6em}$\forall$ x, d x = x\\[0.8mm]
+        \kw{def} Target : \ty{Prop} :=\\
+        \hspace*{0.8em}$\exists$ (\_ : ChartedSpace ComplexModel SphereProduct)\\
+        \hspace*{1.4em}(\_ : IsManifold I $\omega$ SphereProduct),\\
+        \hspace*{1.4em}SmoothlyCompatible $\land$\\
+        \hspace*{1.4em}HasTrivialCanonicalBundle SphereProduct
+      \end{leanbox}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{propbox}{命題（座標判定と移送：\texttt{Volume}, \texttt{Transport}）}
+        \scriptsize
+        \code{S3xS3.Target} は次のデータの存在と同値である：
+        \begin{enumerate}\setlength{\itemsep}{0.6mm}
+          \item 複素解析アトラスをもつ三次元多様体 $M$
+          \item 実多様体としての微分同相 $e : M \xrightarrow{\sim} S^3\times S^3$
+          \item 各指定チャート $\phi_i$ の像上の零点をもたない正則関数 $a_i$ で，$g_{ji}=\phi_j\circ\phi_i^{-1}$ の定義域上
+          \[
+            a_i = (a_j\circ g_{ji})\,\det_{\C} Dg_{ji}
+          \]
+          を満たすもの．
+        \end{enumerate}
+      \end{propbox}
+      \vspace{1mm}
+      \scriptsize
+      \begin{itemize}\setlength{\itemsep}{0.5mm}
+        \item 交代三形式は標準基底上の値で一意に定まり，連鎖律から引き戻しが貼り合う（\lmod{Volume.lean}）．
+        \item $e^{-1}$ でチャートを標準積に移し，実スカラー制限と合成して恒等微分同相を得る（\lmod{Transport.lean}）．
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Frame 5: 証明全体のパイプライン図
+\begin{frame}{証明全体の設計：一般論を迂回する 5 段階構成}
+  \begin{center}
+  \begin{tikzpicture}[
+    node distance=2.2mm,
+    stage/.style={
+      rectangle,rounded corners=2pt,draw=PrimaryNavy,line width=0.65pt,
+      fill=SoftBg,text width=23.2mm,minimum height=22.5mm,align=center,
+      font=\fontsize{6.6pt}{8.2pt}\selectfont,inner sep=1.1mm
+    },
+    finalstage/.style={
+      rectangle,rounded corners=2pt,draw=AccentCrimson,line width=0.8pt,
+      fill=AlertBg,text width=23.6mm,minimum height=22.5mm,align=center,
+      font=\fontsize{6.6pt}{8.2pt}\selectfont,inner sep=1.1mm
+    },
+    arr/.style={-{Stealth[length=1.8mm,width=1.4mm]},line width=0.8pt,color=PrimaryNavy}
+  ]
+    \node[stage] (s1) {
+      {\color{PrimaryNavy}\bfseries 1. 十角形と被覆}\\[0.8mm]
+      Schütt--Top 多項式\\
+      2 変数 24 枚被覆\\
+      三価グラフの剛性\\[0.8mm]
+      {\color{LeanTeal}\tiny\texttt{Decagon/*}, \texttt{Frames}}
+    };
+    \node[stage,right=of s1] (s2) {
+      {\color{PrimaryNavy}\bfseries 2. 原始関数と周期}\\[0.8mm]
+      重さ 3 平方根 $f$\\
+      二段積分 $(X,Y,H)$\\
+      $\tau^2+\tau+5=0$\\[0.8mm]
+      {\color{LeanTeal}\tiny\texttt{Primitives}--\texttt{Nontrivial}}
+    };
+    \node[stage,right=of s2] (s3) {
+      {\color{PrimaryNavy}\bfseries 3. 閉包コンパクト化}\\[0.8mm]
+      幅 1 ($\times 5$)・幅 19 ($\times 1$)\\
+      $x=0$ 対数貼り替え\\
+      コンパクト $(M,\eta_M)$\\[0.8mm]
+      {\color{LeanTeal}\tiny\texttt{Gluing}, \texttt{CompactModel}}
+    };
+    \node[stage,right=of s3] (s4) {
+      {\color{PrimaryNavy}\bfseries 4. 整数ホモロジー}\\[0.8mm]
+      普遍被覆の大域切断\\
+      $C_2/\partial C_3$ コサイクル\\
+      $\pi_1=1,\,H_2=0,\,H_3=\Z^2$\\[0.8mm]
+      {\color{LeanTeal}\tiny\texttt{SimplyConnected}--\texttt{Euler}}
+    };
+    \node[finalstage,right=of s4] (s5) {
+      {\color{AccentCrimson}\bfseries 5. 手術と逆手術}\\[0.8mm]
+      原始 $S^3$ の枠付き手術\\
+      $Y \simeq_{C^\infty} S^6$ の判定\\
+      $M \simeq_{C^\infty} S^3\times S^3$\\[0.8mm]
+      {\color{LeanTeal}\tiny\texttt{SurgeryModel}--\texttt{Final}}
+    };
+
+    \draw[arr] (s1) -- (s2);
+    \draw[arr] (s2) -- (s3);
+    \draw[arr] (s3) -- (s4);
+    \draw[arr,color=AccentCrimson] (s4) -- (s5);
+  \end{tikzpicture}
+  \end{center}
+
+  \vspace{0.5mm}
+  \scriptsize
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}@{}}
+    \toprule
+    \textbf{証明上の課題} & \textbf{従来の大域的手法} & \textbf{本形式化（\texttt{s3xs3-lean}）の手法} \\
+    \midrule
+    楕円曲面と非実周期 & 極大楕円 K3 分類・Hodge 理論・符号数 & 2 変数不分岐被覆・行列式原始関数 $H$・最大値原理 \\
+    幅 19 端の特異ファイバー & 無限鎖多様体の構成と巡回群作用 & 穿孔部の同値関係の\textbf{閉包}による 2 チャート直接貼合 \\
+    単連結性と整数 $H_2=0$ & 道近似・Van Kampen・相対群と積トーラス & 普遍被覆への切断延長・小さい鎖上の普遍 2-コサイクル \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% ==================================================================
+\section[§2 十角形と原始関数]{2. 標識付き十角形と二段の原始関数}
+% ==================================================================
+
+% Frame 6: 理想十角形と六つの放物変換
+\begin{frame}{理想十角形の三角形分割と六つの放物変換}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[scale=1.14]
+        % 背景（上半平面領域）
+        \fill[SoftBg] (-2.25,0) rectangle (3.25,2.68);
+        \draw[-{Stealth[length=1.8mm]},color=MutedGray,line width=0.5pt] (-2.3,0) -- (3.35,0) node[right,font=\scriptsize] {$\R$};
+
+        % 内部の垂直測地線 x = -1, 0, 1, 2
+        \foreach \x in {-1,0,1,2} {
+          \draw[SecondaryBlue!70,dashed,line width=0.65pt] (\x,0) -- (\x,2.6);
+        }
+        % 境界の垂直測地線 x = -2, 3
+        \draw[PrimaryNavy,line width=1.1pt] (-2,0) -- (-2,2.6);
+        \draw[PrimaryNavy,line width=1.1pt] (3,0) -- (3,2.6);
+
+        % 境界の半円 [-2,-1], [2,3] (半径 0.5)
+        \draw[PrimaryNavy,line width=1.1pt] (-1,0) arc (0:180:0.5);
+        \draw[PrimaryNavy,line width=1.1pt] (3,0) arc (0:180:0.5);
+
+        % 内部の半円 [-1,0], [0,1], [1,2] (半径 0.5)
+        \draw[SecondaryBlue!70,dashed,line width=0.65pt] (0,0) arc (0:180:0.5);
+        \draw[SecondaryBlue!70,dashed,line width=0.65pt] (1,0) arc (0:180:0.5);
+        \draw[SecondaryBlue!70,dashed,line width=0.65pt] (2,0) arc (0:180:0.5);
+
+        % 3枚の耳（境界の小半円 半径 0.25）
+        \foreach \c in {-0.75,-0.25, 0.25,0.75, 1.25,1.75} {
+          \draw[PrimaryNavy,line width=1.05pt] (\c+0.25,0) arc (0:180:0.25);
+        }
+
+        % 幅 1 の 5 頂点 (-2, -1/2, 1/2, 3/2, 3) と帰還ラベル
+        \foreach \x in {-2,-0.5,0.5,1.5,3} {
+          \fill[AccentCrimson] (\x,0) circle (1.6pt);
+        }
+        \node[font=\tiny\bfseries,color=AccentCrimson,fill=SoftBg,inner sep=0.8pt] at (-1.78,0.88) {$A_1$};
+        \node[font=\tiny\bfseries,color=AccentCrimson,fill=SoftBg,inner sep=0.7pt] at (-0.5,0.40) {$A_2$};
+        \node[font=\tiny\bfseries,color=AccentCrimson,fill=SoftBg,inner sep=0.7pt] at (0.5,0.40) {$A_3$};
+        \node[font=\tiny\bfseries,color=AccentCrimson,fill=SoftBg,inner sep=0.7pt] at (1.5,0.40) {$A_4$};
+        \node[font=\tiny\bfseries,color=AccentCrimson,fill=SoftBg,inner sep=0.8pt] at (2.78,0.88) {$A_5$};
+
+        % 幅 19 軌道の頂点 (-1, 0, 1, 2) と ∞
+        \foreach \x in {-1,0,1,2} {
+          \fill[PrimaryNavy] (\x,0) circle (1.5pt);
+        }
+        \node[font=\scriptsize\bfseries,color=PrimaryNavy,fill=white,inner sep=1.2pt,rounded corners=1pt] at (0.5,2.42) {$\infty$（幅 $19$：$A_6$）};
+
+        % 実軸目盛りラベル
+        \node[below,font=\tiny] at (-2,0) {$-2$};
+        \node[below,font=\tiny] at (-1,0) {$-1$};
+        \node[below,font=\tiny,color=AccentCrimson] at (-0.5,-0.02) {$-\frac{1}{2}$};
+        \node[below,font=\tiny] at (0,0) {$0$};
+        \node[below,font=\tiny,color=AccentCrimson] at (0.5,-0.02) {$\frac{1}{2}$};
+        \node[below,font=\tiny] at (1,0) {$1$};
+        \node[below,font=\tiny,color=AccentCrimson] at (1.5,-0.02) {$\frac{3}{2}$};
+        \node[below,font=\tiny] at (2,0) {$2$};
+        \node[below,font=\tiny] at (3,0) {$3$};
+      \end{tikzpicture}
+      \end{center}
+      \vspace{-2.5mm}
+      {\scriptsize\color{MutedGray}
+       $\infty$ からの扇 5 枚 $+$ 外側の耳 3 枚 $=$ 8 枚の理想三角形（24 本の向き付き辺）}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \scriptsize
+      6 つの原始方向ベクトル $v_i=(p_i,q_i)^t$ と幅 $n_i$：
+      \begin{align*}
+        (v_1,\dots,v_6) &= \bigl((-2,1),\,(-1,2),\,(1,2),\\[-0.6mm]
+                        &\hspace*{2em}(3,2),\,(3,1),\,(1,0)\bigr),\\
+        (n_1,\dots,n_6) &= (1,\,1,\,1,\,1,\,1,\,19).
+      \end{align*}
+      放物行列 $A_i = I + n_i v_i \det(v_i,-)\in\SL_2(\Z)$：
+      \[
+        A_1 A_2 A_3 A_4 A_5 = \begin{pmatrix}1 & -19\\ 0 & 1\end{pmatrix} = A_6^{-1}.
+      \]
+      \begin{leanbox}{\texttt{S3xS3/Decagon/Dessin.lean}}
+        \scriptsize
+        \code{Dart := Fin 24} 上の巡回 \code{rot}（位数 3）と対合 \code{mate}（位数 2）に対し，\texttt{turn = rot $\circ$ mate} が長さ 1 の固定軌道 5 個と長さ 19 の軌道 1 個に分解し，各端の帰還行列が $A_i$ に一致することを \code{decide +kernel} で検証．
+      \end{leanbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Frame 7: Schütt–Top 多項式とスケール付き 24 枚被覆
+\begin{frame}\frametitle{Schütt--Top 多項式とスケール付き 24 枚不分岐被覆}
+  {\scriptsize
+  Schütt--Top の $[19,1,1,1,1,1]$ 楕円曲面の多項式 $A,B,D\in\C[t]$（$\deg A=8,\,\deg B=12,\,\deg D=5$）：
+  \vspace{-1mm}
+  \begin{align*}
+    A &= t^8+6t^7+21t^6+50t^5+86t^4+114t^3+109t^2+74t+28,\quad
+    D = 4t^5+15t^4+38t^3+61t^2+62t+59,\\[-0.8mm]
+    B &= 2t^{12}+18t^{11}+90t^{10}+312t^9+816t^8+1692t^7+2832t^6+3864t^5+4272t^4+3746t^3+2517t^2+1167t+299.
+  \end{align*}\par}
+  \vspace{-2.5mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.475\textwidth}
+      \begin{propbox}{多項式恒等式（\texttt{Belyi.lean}）}
+        \scriptsize
+        楕円曲面の分類は用いず，直接計算（\code{ring}）で
+        \[
+          4A^3 - B^2 = -27D,\quad 3A'B - 2AB' = 1026.
+        \]
+        $J(x) = \dfrac{4A(x)^3}{-27D(x)}$ とおくと：
+        \begin{itemize}\setlength{\itemsep}{0.5mm}
+          \item $J-1 = B^2/(-27D)$，$J' = -4104 A^2 B/(-27D)^2$
+          \item $A,B,D$ は互いに共通根をもたず，すべて単根
+          \item 分子と分母の次数差は $24-5=19$
+        \end{itemize}
+      \end{propbox}
+    \end{column}
+    \begin{column}{0.495\textwidth}
+      \begin{propbox}{2 変数不分岐被覆（\texttt{Scaled}, \texttt{MarkedCover}）}
+        \scriptsize
+        1 変数の $J(x)=j(t)$ は楕円点 $J=0,1$ で分岐する．そこで\alert{スケール変数 $s$} を残した写像
+        \[
+          (x,s)\longmapsto (u,v)=\bigl(s^2 A(x),\,s^3 B(x)\bigr)
+        \]
+        を $4u^3-v^2 = s^6(-27D(x))\neq 0$ 上で考える：
+        \begin{itemize}\setlength{\itemsep}{0.5mm}
+          \item ヤコビアンは $1026 s^4\neq 0$，全ファイバー濃度 $24$ の\textbf{不分岐被覆}（$u=0$ で $8\times 3$，$v=0$ で $12\times 2$）．
+          \item 単連結な $\HH$ 上の $(E_4,2E_6)$ を持ち上げ，24 個の正則持ち上げ $(x,s)$ を得る．
+          \item Ramanujan の微分公式より $2052 x' = 2\pi i\,s(-27D(x))\neq 0$．
+        \end{itemize}
+      \end{propbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Frame 8: 組合せ的剛性と六端の局所座標
+\begin{frame}{三価グラフの剛性と六端の正則局所座標}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.51\textwidth}
+      \scriptsize
+      \textbf{1. シートへの推移的作用と局所枝（\lmod{SheetAction}, \lmod{CuspCoordinates}）}
+      \begin{itemize}\setlength{\itemsep}{0.9mm}
+        \item $R=\begin{psmallmatrix}0&-1\\1&-1\end{psmallmatrix}$ と $M=\begin{psmallmatrix}0&1\\-1&0\end{psmallmatrix}$ は $(x,s)$ の 24 シートに不動点なしで推移的に右作用し，$M$ の次に $R$ を施すと $t\mapsto t-1$．
+        \item $D$ の 5 単根では $1/J$ の局所逆，$x=\infty$ では $1/J(1/w)=w^{19}(\text{単元})$ の 19 乗根と逆関数定理から，高い半平面での局所表示を得る．
+        \item 特に $t\mapsto t-1$ で固定される幅 1 の相異なる 5 シートと，幅 19 の 19 シートに分かれる．
+      \end{itemize}
+
+      \vspace{1.2mm}
+      \textbf{2. 同時共役の剛性（\lmod{Rigidity.lean}）}
+      \begin{itemize}\setlength{\itemsep}{0.9mm}
+        \item $R$ の 8 軌道を三価頂点，$M$ を辺とみると，5 本の固定辺は異なる 5 頂点の自己ループをなす．
+        \item ループを除くと\alert{「葉 5 個 $+$ 長さ 2 の中心道」からなる 8 頂点 7 辺の木}が残り，巡回順だけで十角形の置換と一意に同定される！
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{propbox}{命題（安定化群と尖点表示：\texttt{Marking}, \texttt{Frames}）}
+        \scriptsize
+        基準シートの持ち上げ $x:\HH\to\C$ と逆数座標 $T=1/x$，$\Gamma=\langle A_1,\dots,A_6\rangle$，各 $v_i$ を第 1 列とする枠 $G_i\in\SL_2(\Z)$ に対し：
+        \begin{enumerate}\setlength{\itemsep}{0.9mm}
+          \item $x$ の安定化群はちょうど $\Gamma\cup(-\Gamma)$ である．
+          \item 十分高い半平面で
+          \[
+            T(G_i t) = \phi_i\bigl(e^{2\pi i t/n_i}\bigr)
+          \]
+          と書け，$\phi_i$ は $0$ の近傍で正則かつ $\phi_i'(0)\neq 0$．
+          \item $\phi_1(0),\dots,\phi_5(0)$ は $D$ の 5 根の逆数を一度ずつ取り，$\phi_6(0)=0$ である．
+        \end{enumerate}
+      \end{propbox}
+      \vspace{0.8mm}
+      {\scriptsize\color{MutedGray}
+       ※ 種数 0 曲線の一意化定理や楕円曲面の分類表に依存せず，24 行列の帰納法で安定化群が決定される．}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Frame 9: 二段の原始関数と放物周回補題
+\begin{frame}\frametitle{重さ三の正則平方根と二段の原始関数}
+  {\footnotesize $T=1/x$ は $\HH$ 上で単純極または $T'\neq 0$ の正則点のみをもち，有限な 6 値 $a_1,\dots,a_6$（$D$ の 5 根の逆数と $0$）を避ける．\par}
+
+  \vspace{1mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.475\textwidth}
+      \begin{propbox}{二段の原始関数（\texttt{Primitives.lean}）}
+        \scriptsize
+        単純極で分子・分母の位数はともに $-6$ で相殺するため，正則単元の平方根 $f$ と二段の原始関数 $X,Y,H:\HH\to\C$ が定まる：
+        \[
+          f^2 = \frac{(T')^3}{\prod_{i=1}^6 (T-a_i)},
+        \]
+        \[
+          X' = t f,\qquad Y' = f,\qquad H' = (X - tY)f.
+        \]
+        （Cayley 変換で単位円板に移し \code{mathlib} の原始関数定理を 2 回適用）
+      \end{propbox}
+    \end{column}
+    \begin{column}{0.495\textwidth}
+      \begin{propbox}{尖点展開と放物変換則（\texttt{FourierRoot}, \texttt{Continuation}）}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{0.7mm}
+          \item 尖点枠 $G_i$ で $Q=e^{2\pi i t/n_i}$ とおくと
+          \[
+            f(G_i t)/J_{G_i}(t)^3 = Q\,v_i(Q),\qquad v_i(0)\neq 0.
+          \]
+          特に $f(A_i t) = j_i(t)^3 f(t)$（重さ 3）かつ $-I\notin\Gamma$．
+          \item 共通の尖点極限 $(a,b,c)$ から $k_i = q_i a - p_i b$ とおくと，$\delta_i = n_i(p_i Y - q_i X + k_i)$ として
+          \[
+            (X,Y,H)\circ A_i = (X,Y,H) + (p_i,q_i,k_i)\,\delta_i.
+          \]
+        \end{itemize}
+      \end{propbox}
+    \end{column}
+  \end{columns}
+
+  \vspace{1.2mm}
+  \begin{notebox}
+    \scriptsize
+    \textbf{ポイント：}第 3 成分 $H$（行列式ペアリング $\det(F,\dd F)$ の原始関数）の周回差に定数項 $+n_i k_i^2$ が現れる．これが二重積分や Hodge 理論の代わりに周期比の二次方程式を生み出す．
+  \end{notebox}
+\end{frame}
+
+% Frame 10: 非実周期比 τ の決定と最大値原理
+\begin{frame}{非実周期比 $\tau$ の決定と最大値原理による非自明性}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{propbox}{6 周回の閉性（\texttt{S3xS3/Decagon/Period.lean}）}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{0.9mm}
+          \item $(X,Y)$ の積分定数の変更で $k_i \mapsto k_i - p_i b + q_i a$．$\det(v_1,v_6)=-1$ より両端を $k_1=k_6=0$ に規格化できる．
+          \item 残る $(0,u,v,w,s,0)$ に対し $A_1\cdots A_6 = I$ での $(X,Y)$ の変化が消える条件：
+          \[
+            5u - 9v + 13w - 16s = 0,\quad -u + v - w + s = 0
+          \]
+          $\iff (k_i) = (0,\,A,\,2A+3B,\,A+7B,\,4B,\,0)$．
+          \item このとき第 3 成分 $H$ の一周の変化は
+          \[
+            \Delta H = -2\bigl(A^2 - AB + 5B^2\bigr) = 0.
+          \]
+        \end{itemize}
+      \end{propbox}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{thmbox}{周期の非自明性と $\tau$（\texttt{CuspMaximum}, \texttt{Nontrivial}）}
+        \scriptsize
+        ある定数変更で全 $k_i=0$ になると仮定すると，$L(t)=X(t)+a-t(Y(t)+b_0)$ に対し
+        \[
+          P(t) = L(t)^3 f(t)
+        \]
+        は $\Gamma$-不変正則関数となり，6 端の極限から全 24 枚の尖点方向で $P\to 0$ となる．
+        \begin{itemize}\setlength{\itemsep}{0.6mm}
+          \item 切り詰めたモジュラー基本領域の 24 像上で\textbf{最大値原理}を適用すると $P\equiv 0 \implies L\equiv 0$．
+          \item しかし $L'=-(Y+b_0),\,Y'=f\neq 0$ で矛盾！
+        \end{itemize}
+        よって $B\neq 0$ であり，$\tau = -A/B$ は次を満たす：
+        \[
+          \tau^2 + \tau + 5 = 0 \quad\Bigl(\tau = \frac{-1\pm\sqrt{-19}}{2}\notin\R\Bigr).
+        \]
+      \end{thmbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================================================================
+\section[§3 コンパクト化]{3. トーラス族と閉包によるコンパクト化}
+% ==================================================================
+
+% Frame 11: 正則値上の固有トーラス族と正則三形式
+\begin{frame}\frametitle{正則値上の固有トーラス族と正則三形式の降下}
+  {\scriptsize
+  規格化した原始関数に対し $\sigma(t) = -(X(t)-tY(t))/B$ とおき，$t\in\HH$ ごとに $\C^2$ 内の階数 4 格子 $\Lambda_t$ を
+  \[
+    \Z^4 \ni (x,y,m,n) \longmapsto \bigl(m+n\tau,\ x-ty+n\sigma(t)\bigr) \in \C^2
+  \]
+  で定める．$t,\tau\notin\R$ より $\C^2/\Lambda_t \simeq (S^1)^4$ は連続に自明化し，標識付き底上で射影は固有となる（\lmod{Torus}, \lmod{Family}）．\par}
+
+  \vspace{0.8mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.51\textwidth}
+      \begin{propbox}{商族と三形式（\texttt{Regular}, \texttt{RegularAtlas}）}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{0.6mm}
+          \item $\Gamma$ は $\{x\in\C : D(x)\neq 0\}$ の不分岐商被覆を与え（$j_\gamma^2=j_\gamma^3=1$ より楕円点も自由），全空間へ自由・固有に作用：
+          \[
+            (t,z,w)\mapsto \bigl(\gamma t,\ z,\ j_\gamma(t)^{-1}w + L_{\gamma t}(C_\gamma^1)z\bigr).
+          \]
+          \item 座標変換のヤコビアンは三角行列で行列式 $j_\gamma(t)^{-3}$．重さ 3 の変換則 $f(\gamma t)=j_\gamma(t)^3 f(t)$ と相殺し，
+          \[
+            \eta_{\mathrm{reg}} = f(t)\,\dd t\wedge\dd z\wedge\dd w
+          \]
+          が商多様体 \code{Six.Regular} 上の非零正則 3-形式を定める．
+        \end{itemize}
+      \end{propbox}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{propbox}{モノドロミーと尖点局所基底（\texttt{CuspGauge}）}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{0.6mm}
+          \item $k_i = k_i^1 A + k_i^2 B$，$d_i = (-q_i,p_i,k_i^1,k_i^2)$ とおくと，6 生成元の格子モノドロミーは
+          \[
+            B_i = I + n_i v_i d_i \in \SL_4(\Z).
+          \]
+          \item 尖点枠 $G_i$ で $(z,W)=(z,\,J_{G_i}w - k_i^1 t z)$ に取り替えると，局所格子は
+          \[
+            (0,1),\quad (0,-t),\quad (1,0),\quad (\tau,V_i(Q))
+          \]
+          に分離し，$\eta_{\mathrm{reg}} = u_i(Q)\,\dd Q\wedge\dd z\wedge\dd W$（$V_i,u_i$ は $Q=0$ で正則，$u_i(0)\neq 0$）．
+        \end{itemize}
+      \end{propbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Frame 12: 閉包による貼り合わせ補題
+\begin{frame}\frametitle{稠密開集合上の関係の閉包による貼り合わせ}
+  {\footnotesize 無限鎖を別の多様体として先に構成する段階を省き，穿孔部での同一視の\textbf{閉包}から特異ファイバーを一挙に貼り合わせる．\par}
+
+  \vspace{1mm}
+  \begin{propbox}{貼り合わせ補題（\texttt{S3xS3/Patch.lean}, \texttt{S3xS3/Gluing.lean}）}
+    \scriptsize
+    有限個の開集合 $U_i\subset\C^3$，稠密な開部分 $V_i\subset U_i$，共通の空間への局所同相写像 $p_i:V_i\to R$，および正則単元 $b_i:U_i\to\C^\times$ を取り，$V_i$ 上の座標変換が正則で $b_i$ の体積変換則を満たすとする．関係 $p_i(u)=p_j(v)$ の $U_i\times U_j$ 内での閉包 $C_{ij}$ が次の 2 条件を満たすと仮定する：
+    \begin{enumerate}\setlength{\itemsep}{0.6mm}
+      \item \textbf{局所単射性：}各 $u\in U_i$ のある近傍と $V_i$ の交わり上で $p_i$ は単射である．
+      \item \textbf{正則芽による延長：}$(u,v)\in C_{ij}$ ならば $g(u)=v$ となる正則な芽 $g$ が存在し，近傍の $V_i$ 上で $g(V_i)\subset V_j$ かつ $p_j\circ g = p_i$ を満たす．
+    \end{enumerate}
+    このとき $C_{ij}$ は $\bigsqcup_i U_i$ 上の同値関係を与え，商空間は \textbf{Hausdorff かつ第二可算}な複素三次元多様体となり，$b_i$ は商全体上の\textbf{零点をもたない正則三形式}を定める．
+  \end{propbox}
+
+  \vspace{1.2mm}
+  {\scriptsize
+  \textbf{証明の仕組み：}
+  条件 2 の芽のグラフは稠密性から閉包に入るため推移性が従い，開集合の引き戻しにより商射影 $\pi$ と $\pi\times\pi$ がともに開写像となる．よって対角の像が閉となり Hausdorff 性が出る．稠密部でのヤコビアン等式 $b_i=(b_j\circ g)\det_{\C}Dg$ は連続性から中心 $U_i\setminus V_i$ まで自動的に延び，非消滅性から正則逆関数定理も従う．}
+\end{frame}
+
+% Frame 13: 七つの端の充填と対数貼り替え
+\begin{frame}\frametitle{七端の充填・対数貼り替えとコンパクト多様体 $M$}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.43\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[scale=0.92]
+        % 底空間 P^1_x の楕円
+        \fill[SoftBg] (0,0) ellipse (2.9cm and 1.82cm);
+        \draw[PrimaryNavy,line width=1.0pt] (0,0) ellipse (2.9cm and 1.82cm);
+        \node[font=\scriptsize\bfseries,color=PrimaryNavy] at (0,1.42) {底 $\PP^1_x$ 上のモデル $M$};
+        \node[font=\tiny,color=MutedGray] at (0,1.05) {正則部：固有 $T^4$ 束（\texttt{Six.Regular}）};
+
+        % 幅 1 の 5 端
+        \foreach \ang/\idx in {208/1, 238/2, 270/3, 302/4, 332/5} {
+          \coordinate (p\idx) at ({1.85*cos(\ang)}, {0.82*sin(\ang)-0.12});
+          \fill[SecondaryBlue] (p\idx) circle (2.1pt);
+        }
+        \node[font=\tiny\bfseries,color=SecondaryBlue] at (0,-1.35) {$D(x)=0$ の 5 点：幅 $1$ 充填（各 1 枚）};
+
+        % 幅 19 の端 x = ∞
+        \fill[AccentCrimson] (1.90,0.14) circle (2.5pt);
+        \node[font=\tiny\bfseries,color=AccentCrimson,align=center] at (1.76,0.68) {$x=\infty$\\幅 $19$（2 枚）};
+
+        % 平滑点 x = 0 の対数貼り替え
+        \fill[LeanTeal] (-1.82,0.16) circle (2.4pt);
+        \draw[-{Stealth[length=1.3mm]},LeanTeal,line width=0.65pt] (-1.82,0.16) ++(0.26,0) arc (0:300:0.26);
+        \node[font=\tiny\bfseries,color=LeanTeal,align=center] at (-1.66,0.74) {$x=0$ 平滑点\\対数貼り替え};
+      \end{tikzpicture}
+      \end{center}
+      \vspace{-2.5mm}
+      \begin{leanbox}{\texttt{Bridge/CompactModel.lean}}
+        \scriptsize
+        7 端のコンパクト代表集合で各中心近傍を覆い，残る閉領域を正則部の固有射影で覆うことで，$M$ のコンパクト性・Hausdorff 性・非零正則 3-形式 $\eta_M$ を無条件に証明（\code{compact_volume_model}）．
+      \end{leanbox}
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \scriptsize
+      \textbf{1. 幅 1 の 5 端（\lmod{NodalTransitions}, \lmod{NodalCompact}）}
+      \begin{itemize}\setlength{\itemsep}{0.5mm}
+        \item チャート $(x_0,x_1,z)$，$Q=x_0x_1$，$x_0=e^{2\pi i W}$．$\dd Q\wedge\dd z\wedge\frac{\dd x_0}{x_0}=\dd x_0\wedge\dd x_1\wedge\dd z$ より体積係数は $u(Q)/(2\pi i)$．
+        \item $Q\to 0$ の閉包では冪指数が $l\in\{-1,0,1\}$ の 3 遷移 $(A/x_1,Qx_1/A),\,(Ax_0,x_1/A),\,(AQx_0,1/(Ax_0))$ に制限される．
+      \end{itemize}
+
+      \vspace{0.9mm}
+      \textbf{2. 幅 19 の端（\lmod{WideCharts}, \lmod{WideTransitions}, \lmod{WideReduction}）}
+      \begin{itemize}\setlength{\itemsep}{0.5mm}
+        \item 指数座標 $(X,Y)$ 上で $(\zeta^k\alpha^m Q^l X,\,\zeta^k\beta^m Q^l Y)$（$\zeta=e^{2\pi i/19}$，$0<|\alpha|<1<|\beta|$）で同一視．
+        \item $Q=x_0x_1,\,x_2\neq 0$ の \textbf{2 チャート} $(X,Y)=(x_0,x_2)$ と $(Qx_2,x_0)$ で被覆．極限評価から $m,k$ の非有界性が排除され，体積係数 $\mp 19u(Q)/((2\pi i)^2 x_2)$ が延長．
+      \end{itemize}
+
+      \vspace{0.9mm}
+      \textbf{3. 平滑点 $x=0$ の対数貼り替え（\lmod{Translation.lean}）}
+      \begin{itemize}\setlength{\itemsep}{0.5mm}
+        \item 局所逆 $\psi(Q)$ と $V=\sigma\circ\psi$ を用い，第 2 周期方向に 1 周ずらす：
+        \[
+          (Q,z,w) \longmapsto \Bigl(\psi(Q),\,z+\tau\frac{\log Q}{2\pi i},\,w+V(Q)\frac{\log Q}{2\pi i}\Bigr).
+        \]
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================================================================
+\section[§4 整数ホモロジー]{4. 単連結性と整数ホモロジー}
+% ==================================================================
+
+% Frame 14: 普遍被覆への切断と単連結性
+\begin{frame}\frametitle{普遍被覆への大域切断による単連結性 $\pi_1(M)=1$}
+  {\footnotesize 実余次元 2 の特異集合を避ける道近似や基点付き周回の語の問題を避け，普遍被覆 $p:N\to M$（\code{TauCeti}）への\textbf{連続切断 $b:M\to N$} を直接構成する（\lmod{Lifts}, \lmod{SimplyConnected}）．\par}
+
+  \vspace{1mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.475\textwidth}
+      \begin{propbox}{Step 1--2：切断の延長と線形持ち上げ}
+        \scriptsize
+        \begin{enumerate}\setlength{\itemsep}{0.9mm}
+          \item \textbf{穿孔部 $P$ から全体 $M$ への延長：}各充填チャートの放射収縮 $H_s(x_0,x_1,x_2)=(sx_0,sx_1,x_2)$ に沿うホモトピー持ち上げと $N$ の Hausdorff 性から，$P$ 上の切断は $M$ 全体に延長する．
+          \item \textbf{零切断とファイバー拡大：}底の $T=1/x\in\C$ 上で 6 端まで延ばした零切断 $\sigma_0:\C\to M$ を $\C$ の単連結性で $N$ に持ち上げ，ファイバー方向の直線ホモトピーで $F:A\times\C^2\to N$（$A=\{z\in\HH:x(z)\neq 0\}$）に広げる．
+        \end{enumerate}
+      \end{propbox}
+    \end{column}
+    \begin{column}{0.495\textwidth}
+      \begin{propbox}{Step 3：消える周期の部分群 $K=\Z^4$}
+        \scriptsize
+        $K=\{v\in\Z^4 \mid F(z,w+\lambda_z(v))=F(z,w)\}$ とおく．各端のチャート内で $H_s$ により一点に縮む閉路を比較する：
+        \begin{enumerate}\setlength{\itemsep}{0.7mm}
+          \item \textbf{幅 1 の 5 端}（\lmod{ThinCycles}）：$(E(s),Q/E(s),0)$ の一周より $(p_i,q_i,0,0)\in K$．$DS=I_2$ より前半 $\Z^2\subset K$．
+          \item \textbf{幅 19 の第 2 チャート}（\lmod{WideCycle}）：$(1,E(u),1)$ で $u\to u+1$ とすると $(1,j)$ の差から $e_1+jv_6\in K \implies e_1\in K$．
+          \item \textbf{平滑点 $x=0$}（対数貼り替え）：$(E(u),0,0)$ の一周の変位から $e_2\in K$．
+        \end{enumerate}
+        よって $K=\Z^4$ となり，$F$ は $P$ 上の切断へ降下 $\implies p$ は同相！
+      \end{propbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Frame 15: 普遍二次コサイクルと H_2(M; Z) = 0
+\begin{frame}\frametitle{普遍二次コサイクルによる $H_2(M;\Z)=0$（捩れの完全排除）}
+  {\scriptsize 鎖商群 $G_M = C_2(M)/\partial C_3(M)$ に値を取る普遍 2-コサイクル $\Omega_M(\sigma)=[\sigma]\in G_M$ を考える．各点の近傍内の小さい特異三角形上で $\delta b = \Omega_M$ を満たす単一の辺関数 $b$ があれば，小さい鎖複体の擬同型（切除）から直ちに \alert{\textbf{$H_2(M;\Z)=0$}} が従う（\lmod{UniversalTwo}, \lmod{SmallTriangles}）．\par}
+
+  \vspace{1mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{propbox}{交換子の消滅と整数行列（\texttt{Prism}--\texttt{PeriodErrors}）}
+        \scriptsize
+        \begin{enumerate}\setlength{\itemsep}{0.7mm}
+          \item 角柱ホモトピー公式（静止分を引く \lmod{Prism}）で $A\times\C^2$ 上の $\Gamma$-不変解 $b$ を構成．
+          \item 周期移動 $T_v$ の持ち上げの交換子 $[T_u,T_v]_b\in G_M$ は $\bigwedge^2\Z^4$ 上の $B_i$-不変交代形式．尖点円板への延長と幅 19 の 2 切断の差（\code{kill_fibre}）から\textbf{全交換子が消滅}（\lmod{CuspCaps}, \lmod{CentralCaps}）．
+          \item $6\times 6$ 整数逆行列分解 $DR=0,\,DS=I_2,\,QR=I_4,\,RQ+SD=I_6$（\lmod{Integral}）の双対により周回誤差 $\ell_i(v)$ を消し，$P$ 上の解 $B$ へ降下．
+        \end{enumerate}
+      \end{propbox}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{propbox}{八円板での整合化と大域貼合（\texttt{ModelHtwo}）}
+        \scriptsize
+        \begin{enumerate}\setcounter{enumi}{3}\setlength{\itemsep}{0.7mm}
+          \item \textbf{8 つの横断円板}（幅 1 $\times 5$，幅 19 の 2 切断，平滑端 $\times 1$）で後半 2 成分の準同型補正により同時整合化（\lmod{EightDiscs}）．
+          \item 各節点の 2 軸を対数被覆 $(E(u),E(t-u),w)$ で比較し，両方向の増分が上の円板と一致して消えることから各開近傍 $U_i$ 上の局所解 $b_i$ と $P$ 上で一致させる（\lmod{NodeEdges}, \lmod{BoundaryMaps}）．
+          \item 各頂点から $P$ へ向かう短い基準辺で頂点補正 $r_i(x)$ を定め，$b_i-\delta r_i$ を重なりの小さい辺全体で貼り合わせる（\lmod{GlueEdges}）．
+        \end{enumerate}
+      \end{propbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Frame 16: 周期方向の切断と Euler 数 χ(M) = 0, H_3(M; Z) = Z^2
+\begin{frame}\frametitle{周期方向の開弧切断と $\chi(M)=0,\ H_3(M;\Z)\simeq\Z^2$}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \begin{propbox}{周期層追加補題（\texttt{ShrinkTube}, \texttt{EulerTube}, \texttt{PeriodCuts}）}
+        \scriptsize
+        $\chi(P')=0$ なる開集合 $P'\subset M$ に対し，格子 $\Z^n$（$n>0$）で同一視される層 $b:Y\to M$（横断方向 $\C^d\setminus\{0\},\,d\in\{1,2\}$）を付け加える：
+        \begin{itemize}\setlength{\itemsep}{0.8mm}
+          \item $b|_V$ が単射な凸開集合 $V$ 上では，一の分割で連続な正の管半径を選び，$V\times(\C^d\setminus\{0\})$ のホモトピー型から $\chi(P'\cup b(V))=1$（交わりは $\chi=0$）．
+          \item 自由な周期座標を長さ $3/4$ の 2 開区間 $(-1/8,5/8)$ と $(3/8,9/8)$ に切ると，交わりは $(-1/8,1/8)$ と $(3/8,5/8)$ の\textbf{非交和}となり，Mayer--Vietoris 帰納法で
+          \[
+            \chi\bigl(P'\cup b(Y)\bigr) = c + c - 2c = 0.
+          \]
+        \end{itemize}
+      \end{propbox}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \scriptsize
+      \textbf{全空間 $M$ のホモロジーの決定（\lmod{ModelEuler}）}
+      \begin{itemize}\setlength{\itemsep}{0.7mm}
+        \item 通常部 $P$：平面から有限点を水平・垂直半平面で除いた凸開被覆上で $T^4$ 束を自明化 $\implies \chi(P)=0$（\lmod{CoreEuler}）．
+        \item 互いに素な 7 端の層（平滑端 $n=4,d=1$；幅 1 の $n=3,2$；幅 19 の斜め対数座標の 4 層）を順に加えて \alert{\textbf{$\chi(M)=0$}}．
+        \item 整数 Poincaré 双対性 $+$ 普遍係数定理（\lmod{ModelPoincare}），コンパクト Morse 有限生成性（\lmod{ModelFinite}），次元評価（\lmod{DimensionBound}）より：
+      \end{itemize}
+      \vspace{0.5mm}
+      \begin{thmbox}{定理（\texttt{homology\_volume\_model}）}
+        {\scriptsize\centering
+        $H_0\simeq H_6\simeq \Z,\quad H_1=H_2=H_4=H_5=0,$\\[0.8mm]
+        $H_3(M;\Z) \simeq \Z^2$（自由アーベル群）.\par}
+      \end{thmbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================================================================
+\section[§5 手術と逆手術]{5. 原始類の手術・\texorpdfstring{$S^6$}{S6} 判定・逆手術}
+% ==================================================================
+
+% Frame 17: 原始類に沿う枠付き手術とホモロジー六次元球面 Y
+\begin{frame}{原始三次類に沿う枠付き手術とホモロジー六次元球面}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \scriptsize
+      \textbf{1. 枠付き $S^3$ 埋め込みの構成（\lmod{MiddleSphere}--\lmod{PrimitiveFace}）}
+      \begin{itemize}\setlength{\itemsep}{1mm}
+        \item $\pi_1(M)=1,\,H_2(M)=0$ より第 2・第 3 Hurewicz 同型が使え，$\pi_2(M)=0$，$\pi_3(M)\simeq H_3(M;\Z)\simeq\Z^2$．
+        \item 第 1 基底元を滑らかな埋め込み $g:S^3\hookrightarrow M$ で実現．
+        \item $e:M\hookrightarrow\R^a$ の接空間直交射影の差 $P_K - P_L$（階数 $6-3=3$）を正規直交化して\textbf{内部法枠}を作り（\lmod{InternalNormal}），管状近傍 $S^3\times D^3$ を $D^4\times S^2$ に置き換えて単連結多様体 $Y$ を得る．
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{propbox}{手術後の整数ホモロジー（\texttt{HandlePair}--\texttt{SurgeryModel}）}
+        \scriptsize
+        共通ハンドル体 $B$ に付随する旧側・新側の完全列：
+        \begin{itemize}\setlength{\itemsep}{0.7mm}
+          \item 旧側：$0\to H_4(B)\to H_3(S^3)\xrightarrow{g_*} H_3(M)\to H_3(B)\to 0$ より $g_*$ は第 1 基底への分裂単射 $\implies H_4(B)=0,\ H_3(B)\simeq\Z,\ H_2(B)=0$．
+          \item 新側：$0\to H_3(Y)\to H_3(B)\xrightarrow{p} H_2(S^2)\to H_2(Y)\to 0$ と $\Hom(H_2(Y),\Z)\simeq H_4(Y)=0$ より $p\neq 0$（単射）$\implies H_3(Y)=0$．
+          \item \textbf{循環の回避（\lmod{LocalDual}）：}$H_2(Y)$ の自由性を先取りせず，$H_3(Y)=0$ から鎖複体の切断 $\partial_4 s \partial_4 = \partial_4$ を作って $H^4(Y)=0$ を直接示し，$H_2(Y)\simeq H^4(Y)=0$ を得る．
+        \end{itemize}
+        \vspace{0.5mm}
+        $\implies \forall k,\ H_k(Y;\Z)\simeq H_k(S^6;\Z)$（単連結整数ホモロジー $S^6$）！
+      \end{propbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Frame 18: S^6 の判定と逆手術による実微分同相
+\begin{frame}{六次元球面の判定と逆手術による $M \simeq_{C^\infty} S^3\times S^3$}
+  \begin{center}
+  \begin{tikzpicture}[
+    box/.style={rectangle,rounded corners=2pt,draw=PrimaryNavy,fill=SoftBg,line width=0.65pt,inner sep=2.0mm,font=\scriptsize,align=center},
+    rbox/.style={rectangle,rounded corners=2pt,draw=AccentCrimson,fill=AlertBg,line width=0.75pt,inner sep=2.0mm,font=\scriptsize,align=center},
+    arr/.style={-{Stealth[length=2mm]},line width=0.8pt,color=PrimaryNavy}
+  ]
+    \node[box] (M) at (0,1.32) {複素モデルの実多様体 $M$\\{\tiny 枠付き $g(S^3)\times D^3 \subset M$}};
+    \node[box] (Y) at (5.2,1.32) {手術後の多様体 $Y$\\{\tiny $\pi_1(Y)=1,\ H_*(Y;\Z)\simeq H_*(S^6;\Z)$}};
+    \node[box] (S6) at (10.9,1.32) {標準球面 $S^6\subset\R^7$\\{\tiny ベルト座標 $\Phi(u,t)=[u,t]_L$}};
+    \node[rbox] (Prod) at (5.45,-0.32) {\textbf{標準積 $S^3\times S^3$ との実微分同相}（\texttt{Six.product\_diffeomorph}）\\{\tiny ベルト補集合 $[s,w]_L\mapsto (s,P(w))$ を逆立体射影 $Q(v)=-P(-v)$ で芯 $v=0$ まで両方向延長}};
+
+    \draw[arr] (M) -- node[above,font=\tiny] {枠付き手術} (Y);
+    \draw[arr] (Y) -- node[above,font=\tiny] {$h$-コボルディズム} node[below,font=\tiny] {$+$\,\texttt{noExoticSixSpheres}} (S6);
+    \draw[arr,color=AccentCrimson] (S6.south) |- ([yshift=1mm]Prod.east);
+    \draw[{Stealth[length=2mm]}-{Stealth[length=2mm]},line width=0.85pt,color=AccentCrimson] (M.south) |- ([yshift=1mm]Prod.west);
+  \end{tikzpicture}
+  \end{center}
+
+  \vspace{-1.8mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \scriptsize
+      \textbf{1. $S^6$ の判定とベルトの位置合わせ（\lmod{Final}, \lmod{EmbeddedBelt}）}
+      \begin{itemize}\setlength{\itemsep}{0.6mm}
+        \item 上流の \code{SmoothSixSphere.nonempty_diffeomorph} により，手術アトラスそのものに対する微分同相 $Y\simeq_{C^\infty} S^6$ を得る．
+        \item $\pi_2(S^6)=0$ と二次元球面のイソトピー定理により，ベルト球面 $\Phi(0,t)$ を標準座標 $j_L(0,t)=L(0,t)/\|L(0,t)\|$ に一致させる．
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \scriptsize
+      \textbf{2. 管状芽の線形化と逆手術（\lmod{AmbientGerm}--\lmod{InverseSurgery}）}
+      \begin{itemize}\setlength{\itemsep}{0.6mm}
+        \item コンパクト集合に沿う局所微分同相の芽の変形補題（\lmod{AmbientGerm}）で $\Phi$ を法微分 $j_L(A(t)u,t)$ に変形．
+        \item $\pi_2(\Orth(4))=0$ と直交化で $A:S^2\to\GL_4(\R)$ を定数化し，一様半径で $\Phi(u,t)=[u,t]_L$ に揃えて芯 $S^3$ まで滑らかに延長．
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================================================================
+\section[§6 独立照合と検証]{6. 独立命題との照合と多層カーネル検証}
+% ==================================================================
+
+% Frame 19: コード構成と上流ライブラリの利用
+\begin{frame}{Lean 4 プロジェクトの構成と上流資産の接続}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      \scriptsize
+      \textbf{モジュール構成（Lean \code{v4.35.0-rc3}，計 141 モジュール・19,916 行）}
+      \vspace{0.8mm}
+
+      \fontsize{6.6pt}{8.4pt}\selectfont
+      \begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{41.5mm}@{}}
+        \toprule
+        \textbf{構成区分} & \textbf{数} & \textbf{主な役割} \\
+        \midrule
+        \lmod{S3xS3/*}（直下） & 10 & 固定・独立命題，体積変換，閉包貼合，切断延長 \\
+        \lmod{S3xS3/Decagon/*} & 13 & 十角形，剛性，Schütt--Top 多項式，周期，整数行列 \\
+        \lmod{Bridge}（解析・被覆） & 18 & モジュラー持上，尖点枠，二段原始関数，最大値原理 \\
+        \lmod{Bridge}（充填・モデル） & 22 & 幅 1・幅 19・対数貼替，コンパクトモデル $M$ \\
+        \lmod{Bridge}（位相・Euler） & 46 & 普遍被覆切断，$C_2/\partial C_3$ コサイクル，開弧切断 $\chi=0$ \\
+        \lmod{Bridge}（手術・最終） & 32 & 内部法枠，手術ホモロジー，芽の変形，逆手術，\texttt{Final} \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{1.2mm}
+      {\scriptsize\color{MutedGray}
+       ※ 直下 23 モジュールは \texttt{mathlib} のみに依存．2 つの \texttt{lake-manifest.json} で全依存リビジョンを固定．}
+    \end{column}
+    \begin{column}{0.435\textwidth}
+      \begin{leanbox}{利用した固定版上流ライブラリ}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{0.7mm}
+          \item \textbf{\texttt{mathlib4}}：多様体，交代形式，円板上の原始関数，Ramanujan 公式
+          \item \textbf{\texttt{sphere-six-complex}}（Cureton）：アトラス移送，スカラー制限，正則平方根，モジュラー $j$ 一意化，整数双対性，$S^6$ 判定
+          \item \textbf{\texttt{lean-proofs}} / \textbf{\texttt{differential-geometry}}（Cureton）：Morse 有限生成性，Hurewicz・球面代表，枠付き手術，$S^2$ イソトピー，$\pi_2(\Orth(4))=0$，\code{noExoticSixSpheres}
+          \item \textbf{\texttt{TauCeti}}：道のホモトピー類による普遍被覆
+        \end{itemize}
+      \end{leanbox}
+      \vspace{0.6mm}
+      {\scriptsize\color{AccentCrimson}
+       上流の問題文 \texttt{Challenge}・解答 \texttt{Solution} は一切 import していないことを環境監査で確認済み．}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Frame 20: 独立命題 Independent.lean と最終定理
+\begin{frame}\frametitle{独立命題による二重照合と最終定理}
+  {\scriptsize \lmod{Statement.lean} も構成も読み込まず \code{mathlib} のみで別記した独立命題と \code{S3xS3.Target} の同値を証明し，定式化の妥当性を二重照合した．\par}
+
+  \vspace{0.8mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.535\textwidth}
+      \begin{leanbox}{\texttt{S3xS3/Independent.lean}（\texttt{mathlib} のみ）}
+        \fontsize{6.6pt}{8.3pt}\selectfont\ttfamily
+        \kw{abbrev} S := $\uparrow$(Metric.sphere (0 : $\R^4$) 1)\\
+        \kw{abbrev} X := S $\times$ S\qquad \kw{abbrev} V := $\C^3$\\[0.6mm]
+        \kw{def} assertion : \ty{Prop} :=\\
+        \hspace*{0.5em}$\exists$ (\_ : ChartedSpace V X) (\_ : IsManifold $\mathcal{I}(\C,V)$ $\omega$ X),\\
+        \hspace*{1.0em}ContMDiff $\mathcal{I}(\R,V)$ (($\mathcal{R}$ 3).prod ($\mathcal{R}$ 3)) $\infty$ (@id X) $\land$\\
+        \hspace*{1.0em}ContMDiff (($\mathcal{R}$ 3).prod ($\mathcal{R}$ 3)) $\mathcal{I}(\R,V)$ $\infty$ (@id X) $\land$\\
+        \hspace*{1.0em}$\exists$ $\eta$ : (x : X) $\to$ ContinuousAlternatingMap $\C$\\
+        \hspace*{2.6em}(TangentSpace $\mathcal{I}(\C,V)$ x) $\C$ (Fin 3),\\
+        \hspace*{1.6em}($\forall$ x, $\eta$ x $\neq$ 0) $\land$\\
+        \hspace*{1.6em}$\forall$ p : X, AnalyticOnNhd $\C$ ($\cdots$ chartAt V p $\cdots$)\\
+        \hspace*{3.4em}(chartAt V p).target
+      \end{leanbox}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{propbox}{同値定理（\texttt{S3xS3/Comparison.lean}）}
+        \scriptsize
+        \texttt{Target} $\leftrightarrow$ \texttt{IndependentVolumeCheck.assertion}
+        \begin{itemize}\setlength{\itemsep}{0.4mm}
+          \item $d(x)=x$ なる微分同相と双方向の $\id_X$ の滑らかさの同値（$d(d^{-1}x)=x$ より逆も恒等）．
+          \item 境界なし複素モデルでの \code{extChartAt} と \code{chartAt} の像の一致，開集合上の $C^\omega$ と \code{AnalyticOnNhd} の同値．
+        \end{itemize}
+      \end{propbox}
+
+      \vspace{0.8mm}
+      \begin{leanbox}{\texttt{Bridge/Final.lean}（最終定理）}
+        \fontsize{6.6pt}{8.4pt}\selectfont\ttfamily
+        \kw{theorem} S3xS3.exists\_k\_trivial :\\
+        \hspace*{1.4em}\ty{S3xS3.Target} := \kw{by}\\
+        \hspace*{0.8em}\kw{obtain} $\langle$S$\rangle$ := S3xS3.Analysis.Six.exists\_six\\
+        \hspace*{0.8em}\kw{obtain} $\langle$e$\rangle$ := S.product\_diffeomorph\\
+        \hspace*{0.8em}\kw{exact} S.target e
+      \end{leanbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Frame 21: 多層カーネル検証と公理監査
+\begin{frame}\frametitle{多層カーネル検証と依存公理の完全監査}
+  {\footnotesize \code{sorry}・独自公理・\code{native_decide} は不使用．ビルド後に 4 系統の独立した再検査を実施した：\par}
+
+  \vspace{1mm}
+  \scriptsize
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}@{}}
+    \toprule
+    \textbf{検査段階} & \textbf{実行コマンド / ツール} & \textbf{検証内容と確認結果} \\
+    \midrule
+    \textbf{1. モジュール再検査と型照合} &
+    \code{cloud.sh finish}\newline（\code{leanchecker}） &
+    本体 23 $+$ Bridge 118 の計 \textbf{141 モジュール}を再検査．\code{Statement.lean} の SHA-256，引数なしの型 \code{S3xS3.Target}，3 標準公理を確認． \\[1.2mm]
+    \textbf{2. 到達宣言グラフ監査} &
+    \code{audit-final.py}\newline（\code{leanchecker --fresh}） &
+    最終定理と独立命題から到達する \textbf{166,021 宣言}（13,853 モジュール）を走査．上流 \code{Challenge}/\code{Solution} 非依存，同値証明の空環境再検査に合格． \\[1.2mm]
+    \textbf{3. 問題文分離書き出しと外部カーネル検査} &
+    \code{check-export.sh}\newline（\code{Lake.Check}, \alert{\code{lean4lean}}） &
+    別コンパイルした問題文側 \textbf{35,760 宣言}が証明側（167,415 宣言）と定義本体ごと完全一致．別実装カーネル \alert{\textbf{\texttt{lean4lean}}} で空環境から全 163,770 件を検証． \\[1.2mm]
+    \textbf{4. 標準カーネル分割検査} &
+    \code{check-staged.sh}\newline（\code{Lean.Replay}） &
+    \code{Final} を含む \textbf{13,851 モジュール・645,394 宣言}を 5 区間に分割し，元の公開範囲と非公開証明項のまま標準カーネルで全区間リプレイ成功． \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{1.2mm}
+  {\scriptsize\color{LeanTeal}\bfseries
+   確認された依存公理（全検査共通）：\texttt{propext}，\texttt{Classical.choice}，\texttt{Quot.sound} の 3 公理のみ．}
+\end{frame}
+
+% Frame 22: まとめと展望
+\begin{frame}{まとめと今後の展望}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \begin{thmbox}{本研究の到達点}
+        \scriptsize
+        \begin{enumerate}\setlength{\itemsep}{1mm}
+          \item \textbf{形式化に適した構成的別証の確立：}
+          \begin{itemize}\scriptsize\setlength{\itemsep}{0.45mm}
+            \item Schütt--Top 多項式の 2 変数 24 枚被覆と三価グラフ剛性
+            \item 二段の原始関数 $(X,Y,H)$ と最大値原理による $\tau^2+\tau+5=0$
+            \item 穿孔部の同値関係の閉包による 7 端のコンパクト化 $M$
+            \item 普遍被覆への切断と $C_2/\partial C_3$ 値 2-コサイクルによる $\pi_1(M)=1,\,H_2(M;\Z)=0,\,H_3(M;\Z)\simeq\Z^2$
+            \item 原始 $S^3$ 手術・$S^6$ 判定・管状芽の線形化と逆手術による実微分同相 $M\simeq_{C^\infty} S^3\times S^3$
+          \end{itemize}
+          \item \textbf{Lean 4 での完全形式化と多層検証：}\\
+          \code{S3xS3.exists_k_trivial : S3xS3.Target} を追加仮定なしで証明し，独立命題照合・\code{lean4lean}・分割リプレイで検証．
+        \end{enumerate}
+      \end{thmbox}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{propbox}{今後の展開（別稿 \texttt{reids-fantasy} との関係）}
+        \scriptsize
+        本リポジトリでは $r=1$ の存在定理を閉じた．原論文のさらなる主題：
+        \begin{itemize}\setlength{\itemsep}{0.8mm}
+          \item 一般の連結和 $\sharp_{r}(S^3\times S^3)$ や $H_2$ に任意の有限捩れ群をもつ例への拡張
+          \item 代数的次元 $a(X)=1$ と双有理型による無限個の複素構造の区別
+          \item 変形空間（倉西環）と剛性・周期写像の解析
+          \item $S^3\times S^3$ 上の正則接触構造の構成と形式化
+        \end{itemize}
+      \end{propbox}
+
+      \vspace{1.8mm}
+      \begin{center}
+        \footnotesize\bfseries\color{PrimaryNavy}
+        ご清聴ありがとうございました．\\[0.8mm]
+        \scriptsize\normalfont\texttt{https://github.com/uedakazushi/s3xs3-lean}
+      \end{center}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}
