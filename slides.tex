@@ -1,0 +1,1089 @@
+% !TEX program = lualatex
+% 講演スライド：S^3×S^3 上の正則体積形式
+% 内容の出典は https://github.com/uedakazushi/s3xs3-lean の
+%   papers/s3xs3-lean.tex（v1.0，以下「論文」）と Lean のソース（d68b5e1）．
+% 各フレームの \src{論文の節}{Lean のファイル名} が下端の出典表示になる．「別稿」は reids-fantasy の volume-sphere.tex．
+\documentclass[aspectratio=169,11pt,t]{beamer}
+\usepackage{s3xs3-talk}
+
+\title{\texorpdfstring{$S^3\times S^3$}{S3 x S3} 上の\texorpdfstring{\\}{}正則体積形式}
+\subtitle{六つの放物変換と Lean 4 による形式化}
+\author{植田 一石}
+\institute{}  % 所属を書くと表紙に出る
+\date{2027年　神戸}
+
+% ---------------------------------------------------------------- 図の部品
+% 単位円板（半径 #1）の理想測地線：角度 #2 の点から #3 の点へ（#2<#3<#2+180）
+\newcommand{\geo}[3]{arc[start angle=#2+270,end angle=#3+90,radius={#1*tan((#3-#2)/2)}]}
+% 上半平面の十角形．頂点 ∞,-2,-1,-1/2,0,1/2,1,3/2,2,3，上端は高さ #1 で切る
+\newcommand{\decagonfill}[1]{%
+  \fill[paleteal] (-2,#1) -- (-2,0) arc[start angle=180,end angle=0,radius=.5]
+    \foreach \k in {1,...,6} {arc[start angle=180,end angle=0,radius=.25]}
+    arc[start angle=180,end angle=0,radius=.5] -- (3,#1) -- cycle;}
+\newcommand{\decagonsides}[1]{%
+  \draw[navy,line width=.9pt,line join=round] (-2,#1) -- (-2,0)
+    arc[start angle=180,end angle=0,radius=.5]
+    \foreach \k in {1,...,6} {arc[start angle=180,end angle=0,radius=.25]}
+    arc[start angle=180,end angle=0,radius=.5] -- (3,#1);}
+\newcommand{\decagoninner}[1]{%
+  \foreach \m in {-1,0,1,2} \draw[navy!40] (\m,0) -- (\m,#1);
+  \foreach \m in {-1,0,1} \draw[navy!40] (\m,0) arc[start angle=180,end angle=0,radius=.5];}
+\newcommand{\torusicon}{%
+  \draw (0,0) ellipse (.62 and .34);
+  \draw (-.3,.05) .. controls (-.13,-.13) and (.13,-.13) .. (.3,.05);
+  \draw (-.21,-.02) .. controls (-.09,.09) and (.09,.09) .. (.21,-.02);}
+\newcommand{\nodalicon}{%
+  \draw plot[domain=-1.27:1.27,samples=60,smooth,variable=\s]
+    ({.62*\s*(\s*\s-1)},{.62*(\s*\s-1)});}
+
+\begin{document}
+
+% ================================================================ 表紙
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \begin{scope}[shift={($(current page.east)+(-42mm,0)$)}]
+      \fill[pale] (0,0) circle (3.35);
+      \fill[paleteal] (90:3.35) \geo{3.35}{90}{141.28} \geo{3.35}{141.28}{167.32}
+        \geo{3.35}{167.32}{190.39} \geo{3.35}{190.39}{224.76} \geo{3.35}{224.76}{270}
+        \geo{3.35}{270}{315.24} \geo{3.35}{315.24}{349.61} \geo{3.35}{349.61}{372.68}
+        \geo{3.35}{372.68}{398.72} \geo{3.35}{398.72}{450} -- cycle;
+      \draw[navy!40,line width=.5pt] (90:3.35) \geo{3.35}{90}{167.32} \geo{3.35}{167.32}{224.76}
+        \geo{3.35}{224.76}{315.24} \geo{3.35}{315.24}{372.68} \geo{3.35}{372.68}{450}
+        (90:3.35) \geo{3.35}{90}{224.76} (315.24:3.35) \geo{3.35}{315.24}{450};
+      \draw[navy,line width=1.1pt,line join=round] (90:3.35) \geo{3.35}{90}{141.28}
+        \geo{3.35}{141.28}{167.32} \geo{3.35}{167.32}{190.39} \geo{3.35}{190.39}{224.76}
+        \geo{3.35}{224.76}{270} \geo{3.35}{270}{315.24} \geo{3.35}{315.24}{349.61}
+        \geo{3.35}{349.61}{372.68} \geo{3.35}{372.68}{398.72} \geo{3.35}{398.72}{450};
+      \draw[hair,line width=.8pt] (0,0) circle (3.35);
+      \foreach \a in {90,167.32,224.76,315.24,12.68} \fill[navy] (\a:3.35) circle (.06);
+      \foreach \a in {141.28,190.39,270,349.61,38.72} \fill[accent] (\a:3.35) circle (.09);
+    \end{scope}
+    \node[anchor=west,inner sep=0,text width=72mm] at ($(current page.west)+(11mm,2mm)$) {%
+      {\fontsize{25}{35}\selectfont\bfseries\color{navy}\inserttitle\par}\vskip4mm
+      {\fontsize{10.5}{16}\selectfont\color{ink}\insertsubtitle\par}\vskip14mm
+      {\fontsize{12}{17}\selectfont\color{ink}\insertauthor\par}\vskip.8mm
+      {\fontsize{9}{14}\selectfont\color{muted}\ifx\insertinstitute\empty\else\insertinstitute\\\fi\insertdate\par}};
+  \end{tikzpicture}
+\end{frame}
+
+% ================================================================ 1 問題
+\section{問題}
+
+\begin{frame}{主定理}
+  \src{論文 §1，定理 1.1}{Statement, Final}
+  \begin{statement}{定理}
+    標準の滑らかな $\SSS$ 上に，複素構造 $J$ と，至る所消えない正則三形式 $\Omega$ が存在する．すなわち
+    \[ K_{(\SSS,\,J)}\;\simeq\;\OO_{(\SSS,\,J)} . \]
+  \end{statement}
+  \begin{itemize}\setlength{\itemsep}{1.2mm}
+    \item 「標準の」：$J$ のアトラスを実座標で見たものは，二つの単位球面の積のアトラスと恒等写像で両立する．
+    \item 構成から微分同相型の決定まで，証明の全体を Lean 4 で検査した．
+  \end{itemize}
+  \vskip3mm
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{.31\textwidth}
+      \head{構成}\\[.6mm]\small
+      重さ 3 の形式の周期からトーラス族を作り，七つの端を埋める．
+    \end{column}
+    \begin{column}{.31\textwidth}
+      \head{位相}\\[.6mm]\small
+      $\pi_1=1$，$H_2=0$，$\chi=0$ を示し，手術で標準の積と同定する．
+    \end{column}
+    \begin{column}{.31\textwidth}
+      \head{形式化}\\[.6mm]\small
+      何を検査したか．そのために証明をどう作り替えたか．
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{背景：\texorpdfstring{$\#_N(\SSS)$}{\#N(S3xS3)} の \texorpdfstring{$N=1$}{N=1} の場合}
+  \src{論文 §1，別稿 §1}{}
+  \begin{itemize}\setlength{\itemsep}{1.2mm}
+    \item Reid (1987)：三次元 Calabi--Yau 多様体の $(-1,-1)$ 曲線を潰して平滑化していくと，連結和
+      $\#_N(\SSS)$ の上の $K\simeq\OO$ の複素構造に行き着く．
+    \item 正則体積形式 $\Omega$ は閉で，$\int\Omega\wedge\overline\Omega\neq0$．従って $b_3\ge2$．
+  \end{itemize}
+  \vskip1.5mm
+  {\centering\small\renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}l@{\hskip7mm}c@{\hskip8mm}c@{\hskip8mm}c@{}}
+    \toprule
+    & $N=0$ & $N=1$ & $N\ge2$\\
+    \midrule
+    多様体 & $S^6$ & $\SSS$ & $\#_N(\SSS)$\\
+    $b_3$ & $0$ & $2$ & $2N$\\
+    $K\simeq\OO$ の複素構造 & ない（$b_3=0$） & \alert{\bfseries 今回} & 既知（Clemens, Friedman, Lu--Tian）\\
+    \bottomrule
+  \end{tabular}\par}
+  \vskip2mm
+  \begin{itemize}
+    \item $Y$ の交わらない $s$ 本の曲線から $X$ を得たとし，曲線類の階数を $k$ とすると
+      \[ b_3(X)=b_3(Y)+2(s-k) . \]
+      平滑化には曲線類の間の関係（$s>k$）が要るので $b_3(X)\ge4$．\alert{$N=1$ には届かない．}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{同じ多様体の上の既知の複素構造}
+  \src{論文 §1，別稿 §1}{}
+  \begin{itemize}\setlength{\itemsep}{2mm}
+    \item Calabi--Eckmann (1953)：$\pi:\SSS\to\PP^1\times\PP^1$ は正則な楕円曲線束で
+      \[ K=\pi^*\OO(-2,-2),\qquad H^0(K^{\otimes m})=0\quad(m>0) . \]
+    \item $H^2(\SSS;\Z)=0$ なので，$K$ は位相的にはいつも自明．\alert{問題は正則な自明化である．}
+    \item $b_2=0$ なので Kähler 計量はない．Yau の定理は使えず，$\Omega$ を直接作る必要がある．
+    \item MathOverflow 438252 (2023)：単連結，$K\simeq\OO$，$b_2=0$，$b_3=2$ のコンパクト複素三次元多様体はあるか．
+  \end{itemize}
+  \vskip3mm
+  \aside{知る限り，$\SSS$ 上に $K\simeq\OO$ の複素構造があることはこれまで知られていない（文献調査は 2026年12月26日時点）．}
+\end{frame}
+
+\begin{frame}{証明の全体像}
+  \src{論文 §§2--13}{}
+  \centering
+  \begin{tikzpicture}[
+      box/.style={rounded corners=1.2mm,align=center,inner sep=1.7mm,minimum height=12.5mm,
+        font=\small,text=ink},
+      a/.style={box,fill=paleteal}, b/.style={box,fill=pale}, c/.style={box,fill=paleaccent},
+      row/.style={font=\bfseries\small,anchor=west,inner sep=0},
+      to/.style={->,line width=.8pt,draw=muted}]
+    \node[row,text=teal] at (-7.1,2.25) {構成};
+    \node[a,text width=28mm] (a1) at (-3.98,2.25) {六つの放物変換\\$\gamma_1,\dots,\gamma_6$ と $f$};
+    \node[a,text width=25mm] (a2) at (-.49,2.25) {周期の比\\$\tau^2+\tau+5=0$};
+    \node[a,text width=25mm] (a3) at (2.85,2.25) {トーラス族\\$\Mo\to\PP^1\setminus7\text{点}$};
+    \node[a,text width=19mm] (a4) at (5.98,2.25) {充填 $M$\\$K_M\simeq\OO_M$};
+    \draw[to] (a1)--(a2); \draw[to] (a2)--(a3); \draw[to] (a3)--(a4);
+    \node[row,text=navy] at (-7.1,0) {整数位相};
+    \node[b,text width=22mm] (b1) at (-4.28,0) {$\pi_1(M)=1$};
+    \node[b,text width=22mm] (b2) at (-1.38,0) {$H_2(M;\Z)=0$};
+    \node[b,text width=22mm] (b3) at (1.52,0) {$\chi(M)=0$};
+    \node[b,text width=24mm] (b4) at (5.73,0) {$H_3(M;\Z)\simeq\Z^2$};
+    \draw[to] (b3)--(b4);
+    \node[row,text=accent] at (-7.1,-2.25) {微分位相};
+    \node[c,text width=31mm] (c1) at (-3.83,-2.25) {基底元に沿う手術\\$M\rightsquigarrow Y$};
+    \node[c,text width=31mm] (c2) at (.6,-2.25) {球面の判定\\$Y\cong S^6$};
+    \node[c,text width=31mm] (c3) at (5.38,-2.25) {逆手術\\$M\cong\SSS$};
+    \draw[to] (c1)--(c2); \draw[to] (c2)--(c3);
+    \draw[to] (a4.south) -- ++(0,-.5) -| (b1.north);
+    \draw[to] ($(a4.south)+(0,-.5)$) -| (b2.north);
+    \draw[to] ($(a4.south)+(0,-.5)$) -| (b3.north);
+    \draw[to] (b4.south) -- ++(0,-.5) -| (c1.north);
+  \end{tikzpicture}
+  \vskip2.5mm
+  {\small 最後の微分同相で，$M$ の複素構造と $\Omega$ を標準の $\SSS$ に移す．}
+\end{frame}
+
+% ================================================================ 2 周期
+\section{周期}
+
+\begin{frame}{目標とする多様体 \texorpdfstring{$M\to\PP^1$}{M -> P1}}
+  \src{論文 §§3, 6, 7，別稿 §§2--3}{}
+  \centering
+  \begin{tikzpicture}[line width=.7pt]
+    \draw[navy,line width=1pt] (-6.9,0) -- (6.5,0) node[right,font=\small] {$\PP^1$};
+    \foreach \x in {-6.2,-5.2,-4.2,-3.2,-2.2} {
+      \begin{scope}[shift={(\x,1.62)},accent,scale=.78] \nodalicon \end{scope}
+      \draw[hair] (\x,.12) -- (\x,.82);
+      \fill[accent] (\x,0) circle (.075);}
+    \begin{scope}[shift={(.1,1.45)},accent]
+      \draw (-.62,0) .. controls (-.3,.62) and (.3,.62) .. (.62,0);
+      \draw (-.62,0) .. controls (-.3,-.62) and (.3,-.62) .. (.62,0);
+      \draw (-.62,0) -- ++(-.13,-.25) (-.62,0) -- ++(-.13,.25) (.62,0) -- ++(.13,-.25) (.62,0) -- ++(.13,.25);
+    \end{scope}
+    \draw[hair] (.1,.12) -- (.1,.82); \fill[accent] (.1,0) circle (.1);
+    \begin{scope}[shift={(3.1,1.45)},navy] \torusicon
+      \draw[accent,->,line width=.9pt] (-.42,-.52) arc[start angle=215,end angle=325,x radius=.52,y radius=.28];
+    \end{scope}
+    \draw[hair] (3.1,.12) -- (3.1,.7); \draw[accent,fill=white,line width=.9pt] (3.1,0) circle (.075);
+    \begin{scope}[shift={(5.5,1.45)},navy] \torusicon \end{scope}
+    \draw[hair] (5.5,.12) -- (5.5,1.02); \fill[navy] (5.5,0) circle (.05);
+    \node[font=\small,below] at (-4.2,-.1) {幅 1 の五点};
+    \node[font=\small,below] at (.1,-.1) {幅 19（$x=\infty$）};
+    \node[font=\small,below] at (3.1,-.1) {平滑点（$x=0$）};
+    \node[font=\small,below] at (5.5,-.1) {一般点};
+  \end{tikzpicture}
+  \vskip2mm
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{.475\textwidth}
+      \head{一般ファイバー $F_t$}\\[1mm]
+      {\small 二次元複素トーラスで，楕円曲線の拡大
+      \[ 0\to E_t\to F_t\to E_\tau\to0 . \]
+      $E_t=\C/(\Z+\Z t)$ は底とともに動き，\\ $E_\tau=\C/(\Z+\Z\tau)$ は固定されている．}
+    \end{column}
+    \begin{column}{.475\textwidth}
+      \head{K3 曲面から見ると}\\[1mm]
+      {\small $E_t$ は特異ファイバーが $I_{19}+5I_1$ の楕円 K3 曲面 $S\to\PP^1$ のファイバー．
+      $S$ の正則二形式を $\omega_S$ とすると $\Omega=\omega_S\wedge\dd z$．
+      拡大の二つの類は $S$ の超越格子の基底である．}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{出発点：二段の原始関数}
+  \src{論文 §2，命題 2.1}{Primitives}
+  $T:\HH\to\PP^1$ は有理型で，各点は単純極か，$T'\ne0$ の正則点とする．さらに六つの値 $a_1,\dots,a_6$ を避けるとする．
+  このとき次の右辺は零点も極ももたず，平方根 $f$ が取れる．
+  \[ f^2=\frac{(T')^3}{\prod_{i=1}^6(T-a_i)} \]
+  $\HH$ 上で二段に積分する．
+  \[ X'=tf,\qquad Y'=f,\qquad H'=(X-tY)f \]
+  \begin{itemize}\setlength{\itemsep}{1mm}
+    \item 求める三形式は $\Omega=f\,\dd t\wedge\dd z\wedge\dd w$．$f$ が零点をもたないので $\Omega$ も消えない．
+    \item 一段目の $X,Y$ は，K3 曲面の正則二形式 $f\,\dd t\wedge\dd w$ の周期積分に当たる．
+    \item 二段目の $H$ は，$\tau$ が実数でないことを示すために使う．
+  \end{itemize}
+  \vskip1mm
+  \aside{このような $T$ は，24 次の関数 $J$ とモジュラー関数から後で作る．}
+\end{frame}
+
+\begin{frame}{放物変換を一つ施すと}
+  \src{論文 §2，補題 2.2}{Period, Continuation}
+  原始的なベクトル $v=\binom pq$ と幅 $n$ に対し
+  \[ \gamma=I+n\,v\det(v,\,\cdot\,),\qquad \gamma t=\frac{t+pe}{j},\qquad e=n(p-qt),\quad j=1+qe . \]
+  \begin{statement}{補題}
+    $f(\gamma t)=j^3f(t)$ とし，尖点 $p/q$ に向かうある点列 $t_m$ とその像 $\gamma t_m$ に沿って
+    $(X,Y,H)$ が同じ極限 $(a,b,c)$ をもつとする．$k=qa-pb$ とおくと
+    \[ (X,Y,H)\circ\gamma=(X,Y,H)+(p,q,k)\,\delta,\qquad \delta=n\,(pY-qX+k) . \]
+  \end{statement}
+  \begin{itemize}\setlength{\itemsep}{1mm}
+    \item 証明：両辺の導関数が等しい．積分定数の差は，尖点での極限で消える．
+    \item 放物変換一つの情報は，方向 $(p,q)$ と一つの複素数 $k$ に集約される．
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{六つを合成すると \texorpdfstring{$\tau$}{tau} が決まる}
+  \src{論文 §2，定理 2.3}{Period}
+  \vskip1mm
+  {\centering\small\renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}l@{\hskip9mm}*{5}{>{$}c<{$}@{\hskip9mm}}>{$}c<{$}@{}}
+    \toprule
+    方向 $(p_i,q_i)$ & (-2,1) & (-1,2) & (1,2) & (3,2) & (3,1) & (1,0)\\
+    尖点 $p_i/q_i$ & -2 & -1/2 & 1/2 & 3/2 & 3 & \infty\\
+    幅 $n_i$ & 1 & 1 & 1 & 1 & 1 & 19\\
+    係数 $k_i$ & 0 & A & 2A+3B & A+7B & 4B & 0\\
+    \bottomrule
+  \end{tabular}\par}
+  \vskip2mm
+  \begin{statement}{定理}
+    積分定数の変更で $k_i$ を同時に $0$ にできないとする．$k_1=k_6=0$ と規格化すると，$k_i$ は表の形で $B\ne0$ であり，
+    \[ \tau=-A/B\quad\text{は}\quad \tau^2+\tau+5=0\quad\text{をみたす．} \]
+  \end{statement}
+  \begin{itemize}\setlength{\itemsep}{1mm}
+    \item $\gamma_1\cdots\gamma_6=1$ なので，六つの効果の合成は恒等になる．
+      $X,Y$ の成分から表の形が，$H$ の成分から $-2(A^2-AB+5B^2)=0$ が出る．
+    \item $\tau\notin\R$．$E_\tau$ は $\Q(\sqrt{-19})$ の整数環による虚数乗法をもつ（$j(E_\tau)=-96^3$）．
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{群 \texorpdfstring{$\Gamma$}{Gamma} と理想十角形}
+  \src{論文 §4}{Dessin}
+  \centering
+  \begin{tikzpicture}[scale=1.9]
+    \decagonfill{1.5}\decagoninner{1.5}
+    \draw[hair,line width=.8pt] (-2.45,0) -- (3.45,0);
+    \decagonsides{1.5}
+    \foreach \x/\l in {-1/{-1},0/0,1/1,2/2} {\fill[navy] (\x,0) circle (.028); \node[navy,below=.6mm,font=\small] at (\x,0) {$\l$};}
+    \foreach \x/\l in {-2/{-2},-.5/{-\frac12},.5/{\frac12},1.5/{\frac32},3/3} {\fill[accent] (\x,0) circle (.038);
+      \node[accent,below=.6mm,font=\small] at (\x,0) {$\l$};}
+    \foreach \x in {-.5,.5,1.5}
+      \draw[accent,->,line width=.8pt] (\x+.24,.28) .. controls (\x+.14,.47) and (\x-.14,.47) .. (\x-.24,.28);
+    \draw[accent,->,line width=.8pt] (-1.62,.53) .. controls (-1.72,.72) and (-1.82,.82) .. (-1.96,.88);
+    \draw[accent,->,line width=.8pt] (2.96,.88) .. controls (2.82,.82) and (2.72,.72) .. (2.62,.53);
+    \node[navy,font=\small] at (.5,1.62) {$\infty$};
+  \end{tikzpicture}
+  \vskip1mm
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{.485\textwidth}
+      \begin{itemize}\setlength{\itemsep}{1mm}
+        \item $\gamma_i$（$i\le5$）は，固定する頂点（赤）の右の辺を左の辺に移す．
+        \item 残りの頂点は互いに同値で，幅 19 の尖点になる．
+      \end{itemize}
+    \end{column}
+    \begin{column}{.485\textwidth}
+      \begin{itemize}\setlength{\itemsep}{1mm}
+        \item $\Gamma=\langle\gamma_1,\dots,\gamma_6\rangle$，$\gamma_1\cdots\gamma_6=1$．$\PSLZ$ での指数は $3\times8=24$．
+        \item $\overline{\HH/\Gamma}\simeq\PP^1$．楕円点はない．
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{24 次の関数 \texorpdfstring{$J$}{J}}
+  \src{論文 §4}{Belyi}
+  Schütt--Top の $I_{19}+5I_1$ 型ファイブレーションの多項式 $P_8,\,P_{12}$（添字は次数）を使う．
+  \begin{gather*}
+    4P_8^{\,3}-P_{12}^{\,2}=-27D_5,\qquad 3P_8'P_{12}-2P_8P_{12}'=1026,\\
+    D_5=4x^5+15x^4+38x^3+61x^2+62x+59,\\
+    J=\frac{4P_8^{\,3}}{-27D_5},\qquad J-1=\frac{P_{12}^{\,2}}{-27D_5}
+  \end{gather*}
+  {\centering\small\renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}l@{\hskip9mm}c@{\hskip9mm}c@{\hskip9mm}c@{}}
+    \toprule
+    $J$ の値 & $0$ & $1$ & $\infty$\\
+    \midrule
+    逆像と重複度 & 八点で $3$ & 十二点で $2$ & 五点（$D_5=0$）で $1$，$x=\infty$ で $19$\\
+    \bottomrule
+  \end{tabular}\par}
+  \vskip3mm
+  \begin{itemize}\setlength{\itemsep}{.8mm}
+    \item 二つの恒等式から，三つの多項式は重根も共通根ももたない．$J$ は $0,1,\infty$ の外で不分岐である．
+    \item 使うのは係数の等式だけで，楕円曲面の分類には頼らない．
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{スケールを残して楕円点の分岐を消す}
+  \src{論文 §4，命題 4.1}{Scaled, MarkedCover}
+  $j(i)=1$ と規格化したモジュラー関数を $j=J\circ x$ と分解したい．楕円点では両辺が分岐するので，変数 $s$ を加える．
+  \[ (x,s)\longmapsto(u,v)=\bigl(s^2P_8(x),\;s^3P_{12}(x)\bigr),\qquad
+     4u^3-v^2=-27s^6D_5(x) \]
+  \begin{itemize}\setlength{\itemsep}{1.6mm}
+    \item ヤコビアンは $1026\,s^4\ne0$．どの $(u,v)$ の上にもちょうど 24 点あるので，$4u^3\neq v^2$ の上の\alert{不分岐被覆}である．
+    \item $\HH$ は単連結だから，$t\mapsto(E_4(t),2E_6(t))$ が $(x(t),s(t))$ に持ち上がる．
+    \item Ramanujan の微分公式から
+      \[ J(x(t))=j(t),\qquad x'=-\frac{2\pi i}{76}\,s\,D_5(x)\neq0 . \]
+  \end{itemize}
+  $T=1/x$ は六つの値（$D_5$ の五根の逆数と $0$）を避け，二段の原始関数の仮定をみたす．
+\end{frame}
+
+\begin{frame}{標識：24 枚のシートから \texorpdfstring{$\Gamma$}{Gamma} を読む}
+  \src{論文 §4，命題 4.2}{Rigidity, Marking, Frames}
+  \vskip-1mm
+  \begin{columns}[c,totalwidth=\textwidth]
+    \begin{column}{.56\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=1.38]
+        \decagonfill{1.45}
+        \draw[hair,line width=.8pt] (-2.3,0) -- (3.3,0);
+        \begin{scope}[opacity=.45]\decagonsides{1.45}\end{scope}
+        % J^{-1}([0,1]) の引き戻し：三価頂点は rho の軌道，辺の中点は i の軌道
+        \begin{scope}[navy,line width=1pt]
+          \foreach \m in {-1,0,1,2} \draw (\m-.5,.866) arc[start angle=120,end angle=60,radius=1];
+          \foreach \m in {-.5,.5,1.5} \draw (\m,.866) -- (\m,.2887);
+          \draw[accent] (-1.5,.866) arc[start angle=60,end angle=90,radius=1] (-1.5,.866) -- (-1.5,.5);
+          \draw[accent] (2.5,.866) arc[start angle=120,end angle=90,radius=1] (2.5,.866) -- (2.5,.5);
+          \foreach \m in {-.5,.5,1.5} \draw[accent] (\m,.2887) -- (\m-.1,.2) (\m,.2887) -- (\m+.1,.2);
+          \foreach \m in {-1.5,-.5,.5,1.5,2.5} \fill (\m,.866) circle (.05);
+          \foreach \m in {-.5,.5,1.5} \fill (\m,.2887) circle (.05);
+        \end{scope}
+        \foreach \x/\l in {-2/{-2},-.5/{-\frac12},.5/{\frac12},1.5/{\frac32},3/3}
+          {\fill[accent] (\x,0) circle (.04); \node[accent,below=.4mm,font=\scriptsize] at (\x,0) {$\l$};}
+        \node[font=\small] at (.5,1.66) {$\HH$ の十角形と，$J^{-1}([0,1])$ の持ち上げ};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.4\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=.92,line width=1pt]
+        \begin{scope}[rotate=90]
+        \draw[navy] (-1.844,0) -- (-1.083,0);
+        \draw[navy] plot[smooth] coordinates {(-1.083,0) (-.980,-.194) (-.889,-.394) (-.805,-.598) (-.728,-.804) (-.656,-1.012) (-.587,-1.221)};
+        \draw[navy] plot[smooth] coordinates {(-1.083,0) (-.980,.194) (-.889,.394) (-.805,.598) (-.728,.804) (-.656,1.012) (-.587,1.221)};
+        \draw[navy] plot[smooth] coordinates {(-.898,-1.696) (-.854,-1.612) (-.808,-1.529) (-.758,-1.448) (-.705,-1.369) (-.648,-1.293) (-.587,-1.221)};
+        \draw[navy] plot[smooth] coordinates {(-.898,1.696) (-.854,1.612) (-.808,1.529) (-.758,1.448) (-.705,1.369) (-.648,1.293) (-.587,1.221)};
+        \draw[navy] plot[smooth] coordinates {(-.587,-1.221) (-.493,-1.245) (-.401,-1.274) (-.311,-1.309) (-.223,-1.349) (-.137,-1.393) (-.052,-1.439)};
+        \draw[navy] plot[smooth] coordinates {(-.587,1.221) (-.493,1.245) (-.401,1.274) (-.311,1.309) (-.223,1.349) (-.137,1.393) (-.052,1.439)};
+        \foreach \x/\y/\a in {-1.844/0/180,-.898/-1.696/-115,-.898/1.696/115,-.052/-1.439/-30,-.052/1.439/30} {
+          \draw[accent] ($(\x,\y)+(\a:.17)$) circle (.17); \fill[accent] ($(\x,\y)+(\a:.17)$) circle (.045);}
+        \foreach \p in {(-1.844,0),(-1.083,0),(-.898,-1.696),(-.898,1.696),(-.587,-1.221),(-.587,1.221),(-.052,-1.439),(-.052,1.439)}
+          \fill[navy] \p circle (.06);
+        \end{scope}
+        \begin{scope}[font=\scriptsize,accent]
+          \node at (.42,-2.02) {$\frac12$}; \node at (-2.26,-.98) {$-\frac12$}; \node at (2.2,-.98) {$\frac32$};
+          \node at (-1.68,.42) {$-2$}; \node at (1.66,.42) {$3$};
+        \end{scope}
+        \node[font=\small] at (0,1.02) {$x$ 平面の $J^{-1}([0,1])$};
+        \node[font=\scriptsize,muted,align=left,anchor=west] at (.95,-2.1) {$90^\circ$ 回転して表示\\ループは拡大};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \begin{itemize}\setlength{\itemsep}{.7mm}
+    \item 三価頂点での回転（位数 3）と辺の反転（位数 2）が 24 枚のシートに作用する．
+    \item 合成 $t\mapsto t-1$ で固定されるシートは五枚．これが五つのループになる．
+    \item 残りは葉が五つの木．\alert{形は一通りしかない}ので，十角形のグラフと一致する．
+    \item 従って $x$ の安定化群は $\pm\Gamma$．六つの尖点での展開と周回の行列も決まる．
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{周期は自明でない：最大値原理}
+  \src{論文 §5，定理 5.1}{FourierRoot, CuspLimits, Nontrivial}
+  尖点 $\gamma_i$ の枠 $G_i\in\SL_2(\Z)$（$G_i\infty=p_i/q_i$）と $Q=e^{2\pi it/n_i}$ で，$f$ は一次に消える．
+  \[ \frac{f(G_it)}{J_{G_i}(t)^3}=Q\,\nu_i(Q),\qquad \nu_i(0)\neq0
+     \qquad\text{（重さ 3 の尖点形式）} \]
+  \begin{statement}{定理}
+    六つの $k_i$ は，積分定数をどう変えても同時には消えない．
+  \end{statement}
+  \begin{enumerate}\setlength{\itemsep}{1mm}
+    \item 消えたとし，その定数で $L=(X+a)-t(Y+b)$ とおくと，$L(\gamma t)=L(t)/j_\gamma(t)$．
+    \item $\Phi=L^3f$ は $\Gamma$ 不変で，六つの尖点で $0$ に近づく．最大値原理から $\Phi=0$，$L=0$．
+    \item $L'=-(Y+b)=0$ となり，$Y'=f\neq0$ に反する．
+  \end{enumerate}
+  \vskip1mm
+  \aside{別稿では K3 曲面の Hodge 理論を使う部分である．}
+\end{frame}
+
+\begin{frame}{正則部分のトーラス族}
+  \src{論文 §§3, 6，定理 6.1}{Family, Regular, RegularAtlas}
+  $\sigma(t)=-(X-tY)/B$ とおく．$\operatorname{Im}t>0$ と $\tau\notin\R$ から，次は $\C^2$ の格子になる．
+  \[ \Lambda_t=\Z\,(0,1)+\Z\,(0,-t)+\Z\,(1,0)+\Z\,(\tau,\sigma(t)) \]
+  $\gamma\in\Gamma$ は $(t,z,w)\mapsto\bigl(\gamma t,\;z,\;w/j_\gamma(t)+\ell_\gamma(t)\,z\bigr)$ と作用し，格子を格子に移す．
+  \begin{statement}{定理}
+    商 $(\HH\times\C^2)/(\Lambda\rtimes\Gamma)$ は $\{x\in\C\mid D_5(x)\neq0\}$ 上の固有なトーラス族である．
+    $\Omega$ は，この商の上の零点のない正則三形式に降りる．
+  \end{statement}
+  \begin{itemize}\setlength{\itemsep}{1mm}
+    \item $\Omega=f\,\dd t\wedge\dd z\wedge\dd w$ の不変性：$f,\ \dd t,\ \dd w$ はそれぞれ $j_\gamma^{\,3},\ j_\gamma^{-2},\ j_\gamma^{-1}$ 倍になり，積は $1$．
+    \item 格子 $\Z^4$ への作用は $\rho(\gamma_i)=I+n_i\,v_i\,d_i$，
+      $d_i=(-q_i,\,p_i,\,k_i^1,\,k_i^2)$，$k_i=k_i^1A+k_i^2B$．
+  \end{itemize}
+\end{frame}
+
+% ================================================================ 3 充填
+\section{充填}
+
+\begin{frame}{七つの端を埋める}
+  \src{論文 §7，定理 7.1}{Ends, Model, CompactModel}
+  \vskip1mm
+  {\centering\small\renewcommand{\arraystretch}{1.28}
+  \begin{tabular}{@{}l@{\hskip5mm}l@{\hskip5mm}l@{\hskip5mm}l@{}}
+    \toprule
+    端 & 局所座標 & 中心のファイバー & 消える周期\\
+    \midrule
+    幅 1（$D_5(x)=0$ の五点） & $Q=u_0u_1$，一枚 & $E_\tau$ 上の節点曲線の束 & $(p_i,q_i,0,0)$\\
+    幅 19（$x=\infty$） & $Q=u_0u_1$，二枚 & 二つの二次 Hopf 曲面 & $e_1+jv_6$\\
+    平滑点（$x=0$） & 平行移動して貼り直す & 二次元複素トーラス & $e_2$\\
+    \bottomrule
+  \end{tabular}\par}
+  \vskip3mm
+  \begin{statement}{定理}
+    こうして得られる $M$ はコンパクトな複素三次元多様体で，$\Omega$ は $M$ 全体に零点なく正則に延びる．
+  \end{statement}
+  \begin{itemize}\setlength{\itemsep}{1mm}
+    \item 尖点の近くの標準形：格子は $(0,1),\ (0,-t),\ (1,0),\ (\tau,V(Q))$ で生成され，
+      \[ \Omega=c(Q)\,\dd Q\wedge\dd z\wedge\dd W,\qquad V,\,c\ \text{は}\ Q=0\ \text{で正則},\quad c(0)\neq0 . \]
+    \item $e_1,e_2$ は $\Z^4$ の後ろ二つの基底，$v_6=(1,0,0,0)$，$j$ は幅 19 の充填で選ぶ整数．
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{貼り合わせ：関係の閉包をとる}
+  \src{論文 §7，補題 7.2}{Patch, Gluing}
+  有限個の開集合 $U_i\subset\C^3$ と稠密な開部分 $V_i\subset U_i$ に，共通の空間への局所同相 $p_i:V_i\to R$ が与えられ，
+  座標変換は正則で体積形式を保つとする．関係の閉包をとる．
+  \[ C_{ij}=\overline{\{(u,v)\in V_i\times V_j\mid p_i(u)=p_j(v)\}}\;\subset\;U_i\times U_j \]
+  \vskip-1mm
+  \begin{statement}{補題}
+    次の二条件の下で，$\coprod U_i/C$ は Hausdorff かつ第二可算な複素多様体になり，体積形式も延びる．
+    \vskip.8mm
+    \begin{enumerate}\setlength{\itemsep}{.4mm}
+      \item $U_i$ の各点の近傍で，$p_i$ は $V_i$ 上単射である．
+      \item 各 $(u,v)\in C_{ij}$ に対し，$g(u)=v$，$p_jg=p_i$ となる正則な芽 $g$ がある．
+    \end{enumerate}
+  \end{statement}
+  \begin{itemize}\setlength{\itemsep}{.8mm}
+    \item 中心の無限鎖と，その上の固有不連続な作用を，別に構成しなくてよい．
+    \item 二条件の確認は，$Q\to0$ での\alert{整数の指数の不等式}になる．
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{幅 1 の五つの端}
+  \src{論文 §7.1}{NodalBounds, NodalTransitions, NodalCompact}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{.62\textwidth}
+      座標 $(u_0,u_1,z)$，$Q=u_0u_1$，$u_0=\ee(W)$．\aside{（$\ee(z)=e^{2\pi iz}$）}\\[1mm]
+      $Q\ne0$ で二点が一致するのは，$m,n,l\in\Z$ により
+      \[ z'=z+m+n\tau,\quad u_0'=aQ^{\,l}u_0,\quad a=\ee(nV(Q)) \]
+      と書けるとき．二点が $Q\to0$ で収束するなら，
+      \[ (a u_0)\,u_1'=Q^{1-l},\qquad u_0'\,(u_1/a)=Q^{1+l} \]
+      の左辺が有界なので\alert{ $-1\le l\le1$}．どの場合も変換は正則に延びる．
+    \end{column}
+    \begin{column}{.35\textwidth}
+      \centering
+      \begin{tikzpicture}[line width=.8pt,scale=.9]
+        \draw[navy] (-1.2,0) -- (1.35,0) node[right,font=\small] {$u_0$};
+        \draw[navy] (0,-1.05) -- (0,1.3) node[above,font=\small] {$u_1$};
+        \foreach \c in {.12,.3} {
+          \draw[teal!70,line width=.5pt] plot[domain=\c/1.15:1.15,samples=40,smooth] (\x,{\c/\x});
+          \draw[teal!70,line width=.5pt] plot[domain=-1.1:-\c/1,samples=40,smooth] (\x,{\c/\x});}
+        \fill[accent] (0,0) circle (.06);
+        \node[teal,font=\scriptsize] at (1.2,.78) {$Q\neq0$};
+        \begin{scope}[accent,shift={(-1.05,-1.95)}]\nodalicon\end{scope}
+        \node[font=\small,anchor=west] at (-.55,-2.15) {$\times$（ねじれた積）$E_\tau$};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \vskip3mm
+  \begin{itemize}\setlength{\itemsep}{1.2mm}
+    \item 二本の軸は $(0,u_1,z)\sim(a/u_1,0,z')$ で貼り合い，中心は $E_\tau$ 上の節点曲線の束になる．
+    \item $\dd Q\wedge\dd z\wedge\dd W=\frac1{2\pi i}\,\dd u_0\wedge\dd u_1\wedge\dd z$ より，
+      $\Omega$ の係数 $\frac{c(Q)}{2\pi i}$ は中心でも消えない．
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{幅 19 の端：座標}
+  \src{論文 §7.2}{WideLattice, WideCharts, WideTransitions, WideReduction}
+  整数 $j$ を $0<j-\Img V(0)/\Img\tau<19$ と選び，ファイバーに乗法的な座標を入れる．
+  \[ \xi=\ee\Bigl(z+\frac{W-jz}{19}\Bigr),\qquad \eta=\ee\Bigl(\frac{W-jz}{19}\Bigr) \]
+  周期 $(\tau,V(Q))$ による倍率を $\alpha,\beta$ とし，$\zeta=\ee(1/19)$ とおくと，残る同一視は
+  \[ (\xi,\eta)\sim(\zeta^k\alpha^mQ^l\,\xi,\ \zeta^k\beta^mQ^l\,\eta)\qquad(0\le k<19,\ l,m\in\Z) . \]
+  \aside{以下 $\Img\tau>0$ とする．$j$ の選び方から $|\alpha|<1<|\beta|$ となる．}
+  \begin{statement}{二枚の座標}
+    $(u_0,u_1,u_2)$，$Q=u_0u_1$，$u_2\ne0$ を用意し，
+    \[ (\xi,\eta)=(u_0,\,u_2)\qquad\text{または}\qquad(\xi,\eta)=(Qu_2,\,u_0) \]
+    とおいて中心 $Q=0$ を加える．
+  \end{statement}
+  \begin{itemize}
+    \item 重なりの条件は四つの単項式の等式になり，$|\alpha|<1<|\beta|$ から $m$ は有限個．
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{幅 19 の端：二つの Hopf 曲面}
+  \src{論文 §7.2，別稿 §4}{WideCharts}
+  \begin{columns}[c,totalwidth=\textwidth]
+    \begin{column}{.41\textwidth}
+      \centering
+      \begin{tikzpicture}[line width=1pt,scale=1.08]
+        \fill[paleaccent] (-1.75,0) .. controls (-.8,1.5) and (.8,1.5) .. (1.75,0)
+          .. controls (.8,-1.5) and (-.8,-1.5) .. cycle;
+        \draw[accent] (-2,-.4) -- (-1.75,0) .. controls (-.8,1.5) and (.8,1.5) .. (1.75,0) -- (2,-.4);
+        \draw[accent] (-2,.4) -- (-1.75,0) .. controls (-.8,-1.5) and (.8,-1.5) .. (1.75,0) -- (2,.4);
+        \fill[navy] (-1.75,0) circle (.085) (1.75,0) circle (.085);
+        \node[accent] at (0,.76) {$S_1$}; \node[accent] at (0,-.76) {$S_2$};
+        \node[navy,font=\small,align=center] at (-1.45,-1.85) {$\C^\times/\langle\zeta,\beta\rangle$\\第一の座標};
+        \node[navy,font=\small,align=center] at (1.45,-1.85) {$\C^\times/\langle\zeta,\alpha\rangle$\\第二の座標};
+        \draw[hair] (-1.72,-.15) -- (-1.55,-1.32) (1.72,-.15) -- (1.55,-1.32);
+        \node[font=\small] at (0,1.62) {中心のファイバー $S_1\cup S_2$};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.56\textwidth}
+      \begin{itemize}\setlength{\itemsep}{2.4mm}
+        \item $S_1$ の普遍被覆の座標は $(\xi,\eta^{-1})$ で，
+          \[ S_1\simeq(\C^2\setminus0)/\langle(\alpha,\beta^{-1}),(\zeta,\zeta^{-1})\rangle . \]
+          $|\alpha|,|\beta^{-1}|<1$ だから，これは二次（secondary）Hopf 曲面である．$S_2$ もこれと同型．
+        \item 二つの面は二本の楕円曲線に沿って正規交叉する．
+        \item 三形式は，二枚の座標で順に
+          \[ \Omega=\mp\frac{19\,c(Q)}{(2\pi i)^2\,u_2}\,\dd u_0\wedge\dd u_1\wedge\dd u_2 \]
+          となり，$u_2\neq0$ なので中心でも消えない．
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{平滑点での貼り直し}
+  \src{論文 §7.3}{Translation}
+  六つの尖点を埋めても，周期 $e_2=(\tau,\sigma)$ は消えずに残る．そこで $x=0$ のまわりで，局所逆 $\psi=x^{-1}$，$V=\sigma\circ\psi$ を使い
+  \[ (Q,z,w)\longmapsto\Bigl(\psi(Q),\;z+\tau\,\frac{\log Q}{2\pi i},\;w+V(Q)\,\frac{\log Q}{2\pi i}\Bigr) \]
+  と，ファイバー内で平行移動してから貼る．
+  \vskip2mm
+  \begin{itemize}\setlength{\itemsep}{2mm}
+    \item 対数の枝を変えても $e_2$ の整数倍ずれるだけなので，穿孔円板の上で一価に定まる．
+    \item ファイバー内の平行移動だから $\Omega$ は変わらない．中心のファイバーも滑らかなトーラスのままである．
+    \item 新しい座標で円板の縁を一周する閉路は，元の座標では $e_2$ だけ進む．\\ この閉路は円板の中で縮むので，\alert{$K\simeq\OO$ を保ったまま $e_2$ が消える．}
+  \end{itemize}
+\end{frame}
+
+% ================================================================ 4 位相
+\section{位相}
+
+\begin{frame}{\texorpdfstring{$M$}{M} は単連結である}
+  \src{論文 §8，定理 8.1}{Lifts, PeriodKernel, ThinCycles, WideCycle, SimplyConnected}
+  普遍被覆 $p:N\to M$ に切断を作る．切断があれば，$N$ は連結なので $p$ は同相になる．
+  \vskip1.5mm
+  \begin{enumerate}\setlength{\itemsep}{1.1mm}
+    \item 充填の座標は $(u_0,u_1,u_2)\mapsto(su_0,su_1,u_2)$ で中心に縮む．\\
+      これで，$\Mo$（七つの端を除いた部分）の上の切断は $M$ 全体に延びる．
+    \item 零切断の持ち上げをファイバー方向に広げ，$\{t\in\HH\mid x(t)\ne0\}\times\C^2\to N$ を作る．\\
+      格子の元のうち $N$ で閉じるもの全体を $\Lambda_0$ とし，$\Lambda_0=\Z^4$ を示す．
+    \item 各端の中で縮む閉路を調べる．
+  \end{enumerate}
+  \vskip2mm
+  {\centering\small\renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}l@{\hskip8mm}l@{\hskip8mm}l@{}}
+    \toprule
+    端 & $\Lambda_0$ に入る元 & 分かること\\
+    \midrule
+    幅 1（五つ） & $(p_i,q_i,0,0)$ & 前半の $\Z^2\subset\Lambda_0$\\
+    幅 19 & $e_1+jv_6$ & $v_6\in\Lambda_0$ なので $e_1\in\Lambda_0$\\
+    平滑点 & $e_2$ & $\Lambda_0=\Z^4$\\
+    \bottomrule
+  \end{tabular}\par}
+\end{frame}
+
+\begin{frame}{\texorpdfstring{$H_2(M;\Z)=0$}{H2(M;Z)=0}：小さい三角形の上の方程式}
+  \src{論文 §9，定理 9.1}{UniversalTwo, SmallTriangles, ModelHtwo}
+  特異鎖の群を $C_k$ とし，係数群を $G=C_2(M)/\partial C_3(M)$ にとる．特異三角形 $\varphi$ に $[\varphi]\in G$ を対応させる 2-コサイクルを $\Theta$ と書く．
+  \begin{statement}{補題}
+    各点の近傍に含まれる十分小さい三角形のすべてで $\delta b=\Theta$ となる，辺の関数 $b$ があれば $H_2(M;\Z)=0$．
+  \end{statement}
+  \aside{小さい 2-サイクル $c$ では $[c]=b(\partial c)=0$ となる．}
+  \vskip2mm
+  \begin{enumerate}\setlength{\itemsep}{1.1mm}
+    \item ファイバーの平行移動の交換子から，準同型 $\bigwedge^2\Z^4\to G$ が決まる．
+    \item この準同型はモノドロミーで不変なので，残りうるのは $e_1\wedge e_2$ の値だけになる．
+    \item 幅 19 には中心の異なる成分を通る切断が二つある．その差から $(e_1+jv_6)\wedge e_2\mapsto0$．\\
+      \alert{19 は捩れとして残らない．}
+    \item 周期ごとの補正を整数行列で解き，八つの横断円板で合わせて $b$ を $M$ 全体に広げる．
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{\texorpdfstring{$\chi(M)=0$}{chi(M)=0} と \texorpdfstring{$H_3(M;\Z)\simeq\Z^2$}{H3(M;Z)=Z2}}
+  \src{論文 §10，補題 10.1，定理 10.2}{EulerOpen, PeriodCuts, ModelEuler}
+  \begin{columns}[c,totalwidth=\textwidth]
+    \begin{column}{.64\textwidth}
+      どのファイバーにも，周期で割った円の方向がある．
+      \vskip1.2mm
+      \begin{itemize}\setlength{\itemsep}{1.2mm}
+        \item $\Mo$ は底の凸開集合の上で自明な $T^4$ 束なので，Mayer--Vietoris から $\chi(\Mo)=0$．
+        \item 残りは，円の方向をもつ層を一枚ずつ加える．円を二つの開弧で覆うと，$\chi$ の変化は
+          \[ c+c-2c=0 . \]
+          $c$ は弧一つ分の変化で，重なりは弧二つ分．
+        \item 節点も含め，層を順に加えて $\chi(M)=0$．
+      \end{itemize}
+    \end{column}
+    \begin{column}{.33\textwidth}
+      \centering
+      \begin{tikzpicture}[line cap=round,scale=.9]
+        \draw[hair,line width=1pt] (0,0) circle (1.25);
+        \draw[teal,line width=2.6pt] ({90-(-45)}:1.42) arc[start angle=135,end angle=-135,radius=1.42];
+        \draw[accent,line width=2.6pt] ({90-135}:1.08) arc[start angle=-45,end angle=-315,radius=1.08];
+        \foreach \a/\l in {90/{0},-90/{\frac12}} {\draw[muted] (\a:1.17) -- (\a:1.33); \node[muted,font=\scriptsize] at (\a:1.78) {$\l$};}
+        \node[teal,font=\scriptsize,anchor=west] at (1.55,0) {$(-\frac18,\frac58)$};
+        \node[accent,font=\scriptsize] at (0,0) {$(\frac38,\frac98)$};
+      \end{tikzpicture}\\[.6mm]
+      \aside{円 $\R/\Z$ を覆う二つの弧}
+    \end{column}
+  \end{columns}
+  \begin{statement}{系}
+    $H_3(M;\Z)$ は自由で，階数は $2-\chi(M)=2$（双対性と普遍係数定理）．\\
+    従って $\pi_2(M)=0$，$\pi_3(M)\simeq\Z^2$（Hurewicz）．
+  \end{statement}
+\end{frame}
+
+\begin{frame}{一回の手術で \texorpdfstring{$S^6$}{S6} にする}
+  \src{論文 §11，定理 11.1；§13}{PrimitiveFace, HandlePair, SurgeryModel, Final}
+  \centering
+  \begin{tikzpicture}[line width=.8pt,font=\small]
+    \draw[navy,fill=pale,rounded corners=2mm] (-6.4,-.75) rectangle (-3.5,.75);
+    \node[navy] at (-4.95,0) {$g(S^3)$ の外側};
+    \draw[teal,fill=paleteal,rounded corners=1mm] (-3.42,-.55) rectangle (-1.55,.55);
+    \node[teal] at (-2.48,0) {$S^3\times D^3$};
+    \node[anchor=south] at (-4,.82) {$M$};
+    \draw[->,line width=1pt,accent] (-1.1,0) -- (1,0) node[midway,above] {手術};
+    \draw[navy,fill=pale,rounded corners=2mm] (1.45,-.75) rectangle (4.35,.75);
+    \node[navy] at (2.9,0) {同じ部分};
+    \draw[accent,fill=paleaccent,rounded corners=1mm] (4.43,-.55) rectangle (6.3,.55);
+    \node[accent] at (5.36,0) {$D^4\times S^2$};
+    \node[anchor=south] at (3.9,.82) {$Y$};
+  \end{tikzpicture}
+  \vskip2mm
+  \raggedright
+  \begin{itemize}\setlength{\itemsep}{1.3mm}
+    \item $H_3(M;\Z)\simeq\pi_3(M)$ の基底元の一つを，滑らかな埋め込み $g:S^3\to M^6$ で代表する．法束は自明．
+    \item 共通のハンドル体を通る二つの完全列と双対性から，$Y$ は単連結で
+      \[ H_*(Y;\Z)\simeq H_*(S^6;\Z) . \]
+    \item $h$-コボルディズム定理から $Y$ は $S^6$ と同相．六次元に異種球面はないので，手術で得た滑らかな構造のまま \alert{$Y\cong S^6$（微分同相）}．
+  \end{itemize}
+  \vskip1mm
+  \aside{最後の判定は sphere-six-complex と lean-proofs で証明されている定理を使う．}
+\end{frame}
+
+\begin{frame}{逆手術で \texorpdfstring{$\SSS$}{S3xS3} に戻る}
+  \src{論文 §12，命題 12.1}{EmbeddedBelt, StraightCoordinates, AlignedSurgery, InverseSurgery}
+  $Y\cong S^6$ の中で，手術で入れた $D^4\times S^2$ のベルト球面 $\{0\}\times S^2$ を見る．
+  \vskip1.5mm
+  \begin{enumerate}\setlength{\itemsep}{1.4mm}
+    \item $\pi_2(S^6)=0$ なので，ベルト球面は標準の $S^2\subset S^6$ とホモトピック．$6>2\cdot2+1$ より\alert{イソトピック}でもある．
+    \item 法枠の違いは $S^2\to\GL_4(\R)$ で，これも零ホモトピック．管状座標 $D^4\times S^2$ ごと標準形にそろう．
+    \item 標準の $S^2$ の補集合は $S^3\times\R^3$．座標は $\R^7=\R^4\oplus\R^3$ の半直線 $[u,v]$ で書ける．
+      \[ \Bigl[\,\|v\|\,s,\ \frac{v}{\|v\|}\,\Bigr]=\Bigl[\,s,\ \frac{v}{\|v\|^2}\,\Bigr]\qquad(s\in S^3,\ v\in\R^3\setminus0) \]
+    \item 逆手術は $v=0$ の側に $S^3\times D^3$ を戻す操作で，$\R^3$ に無限遠点が加わって $S^3$ になる．
+  \end{enumerate}
+  \vskip1mm
+  \begin{statement}{結論}
+    $M\cong\SSS$．複素構造と $\Omega$ を標準の積に移して，主定理を得る．
+  \end{statement}
+\end{frame}
+
+% ================================================================ 5 形式化
+\section{形式化}
+
+\begin{frame}[fragile]{Lean で書いた主張}
+  \src{論文 §1，§1.1}{Statement, Final}
+\begin{lean}
+\kw{abbrev} \nm{ThreeSphere} := ↥(Metric.sphere (0 : EuclideanSpace ℝ (Fin (3 + 1))) 1)
+\kw{abbrev} \nm{SphereProduct} := ThreeSphere × ThreeSphere
+\kw{abbrev} \nm{ComplexModel} := EuclideanSpace ℂ (Fin 3)
+\end{lean}
+\leangap
+\begin{lean}
+\kw{def} \nm{HasTrivialCanonicalBundle} (X : Type*) [...] : Prop :=
+  ∃ η : TopForm X, (∀ x, η x ≠ 0) ∧ IsHolomorphicTopForm η
+\end{lean}
+\leangap
+\begin{lean}
+\kw{def} \nm{SmoothlyCompatible} [ChartedSpace ComplexModel SphereProduct] : Prop :=
+  ∃ d : SphereProduct ≃ₘ⟮R, P⟯ SphereProduct, ∀ x, d x = x
+\end{lean}
+\leangap
+\begin{lean}
+\kw{def} \nm{Target} : Prop :=
+  ∃ (_ : ChartedSpace ComplexModel SphereProduct) (_ : IsManifold I ω SphereProduct),
+    SmoothlyCompatible ∧ HasTrivialCanonicalBundle SphereProduct
+\end{lean}
+\leangap
+\begin{lean}
+\kw{theorem} \nm{S3xS3.exists_k_trivial} : S3xS3.Target
+\end{lean}
+  \vskip2.5mm
+  \begin{itemize}\setlength{\itemsep}{.4mm}\small
+    \item \code{ChartedSpace} と \code{IsManifold I ω}：$\C^3$ をモデルとする複素解析的なアトラス．
+    \item \code{d x = x}：恒等写像が，このアトラスと標準のアトラスの間の微分同相になる．
+    \item \code{[...]} は省略した引数（$X$ の位相，$\C^3$ をモデルとするアトラスなど）．
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{何を確かめれば信用できるか}
+  \src{論文 §1.1，§13.1}{Independent, Comparison}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{.485\textwidth}
+      \head{主張は正しく書けているか}\\[1mm]
+      \begin{itemize}\setlength{\itemsep}{1mm}\small
+        \item 主張の定義は mathlib だけに依存する．
+        \item 別の書き方をした命題 \code{assertion} を用意した．恒等写像の両方向の滑らかさと，通常のチャートでの解析性を直接書いたもの．
+        \item 同値 \code{Target ↔ assertion} も証明した．
+      \end{itemize}
+      \vskip3mm
+      \head{証明に抜けはないか}\\[1mm]
+      \begin{itemize}\setlength{\itemsep}{1mm}\small
+        \item 使う公理は \code{propext}，\code{Quot.sound}，\code{Classical.choice} の三つだけ．
+        \item 二つの証明から到達する 166,021 宣言をたどって確認した．
+      \end{itemize}
+    \end{column}
+    \begin{column}{.485\textwidth}
+      \head{検査器は正しいか}\\[1mm]
+      \begin{itemize}\setlength{\itemsep}{1mm}\small
+        \item \code{leanchecker}：この証明の 141 モジュールを標準カーネルで再検査．
+        \item 依存先を含む 13,851 モジュールも，標準カーネルで分割して再検査．
+        \item \code{lean4lean}：書き出した証明データを，別実装のカーネルで検査．
+        \item 問題文だけを別にコンパイルし，証明側の対応する 35,760 宣言と一致することを確認．
+      \end{itemize}
+      \vskip3mm
+      \aside{数値は README と CLOUD.md による．}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{形式化のために証明を作り替えた}
+  \src{論文 §§1--13，別稿 §§2--6}{}
+  \vskip1mm
+  {\centering\small\renewcommand{\arraystretch}{1.36}
+  \begin{tabular}{@{}l@{\hskip6mm}l@{\hskip6mm}l@{}}
+    \toprule
+    & 別稿の証明 & 形式化した証明\\
+    \midrule
+    楕円曲線族 & $I_{19}+5I_1$ 型 K3 曲面の存在を引用 & 多項式の恒等式と 24 枚の被覆\\
+    周期の非退化性 & K3 曲面の Hodge 理論 & 二段の原始関数と最大値原理\\
+    貼り合わせ & 座標を無限個並べ，群作用で割る & 稠密部分の関係の閉包をとる\\
+    $\pi_1(M)=1$ & 開部分の $\pi_1$ の生成元を消す & 普遍被覆に切断を作る\\
+    $H_2(M;\Z)=0$ & 相対群，境界写像，カップ積 & 小さい三角形の上の方程式\\
+    $M\cong\SSS$ & Wall の分類定理 & 手術一回，$S^6$ の判定，逆手術\\
+    \bottomrule
+  \end{tabular}\par}
+  \vskip4mm
+  \begin{itemize}
+    \item 一般論を引用する箇所を，\alert{具体的な等式・不等式と有限個の整数行列}に置き換えた．
+    \item 置き換えた後の証明は，紙の上でも別証明になっている．
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{既存の形式化の上に立つ}
+  \src{論文 §§1, 13，Bridge/README.md，sphere-six-complex の README}{}
+  \vskip1mm
+  {\centering\small\renewcommand{\arraystretch}{1.32}
+  \begin{tabular}{@{}l@{\hskip7mm}l@{}}
+    \toprule
+    ライブラリ & この証明で使った部分\\
+    \midrule
+    mathlib & 多様体，正則関数，$E_4,E_6$ の微分公式\\
+    sphere-six-complex & モジュラー関数，複素三次元多様体のホモロジー，$S^6$ の判定\\
+    differential-geometry & 整数双対性，$h$-コボルディズム定理，次元評価\\
+    lean-proofs & Hurewicz，枠付き手術，$S^2$ のイソトピー，異種 $S^6$ の非存在\\
+    TauCeti & 普遍被覆の構成\\
+    \bottomrule
+  \end{tabular}\par}
+  \vskip3mm
+  \begin{itemize}\setlength{\itemsep}{1.2mm}
+    \item sphere-six-complex は $S^6$ 上の複素構造の形式化で，$\PP^1$ 上のトーラス族を充填する点は今回と共通である．その最終定理は使っていない．
+    \item $S^6$ の微分構造の分類は，Boris Alexeev の形式化を取り込んだものである．
+    \item 今回書いた部分は 141 モジュール，約 2 万行．
+  \end{itemize}
+\end{frame}
+
+% ================================================================ まとめ
+\section{まとめ}
+
+\begin{frame}{まとめ}
+  \src{}{}
+  \begin{itemize}\setlength{\itemsep}{1.4mm}
+    \item 標準の滑らかな $\SSS$ は，$K\simeq\OO$ の複素構造をもつ．$b_3$ が最小の場合である．
+    \item 六つの放物変換の関係 $\gamma_1\cdots\gamma_6=1$ から $\tau^2+\tau+5=0$ が決まり，$\PP^1$ 上のトーラス族ができる．
+    \item 六つの尖点と一つの平滑点を埋めると，$\Omega$ を保ったまま $\pi_1$，$H_2$，$\chi$ がすべて消える．
+    \item 証明の全体を Lean 4 で検査した．
+  \end{itemize}
+  \vskip3mm
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{.485\textwidth}
+      \head{形式化に含まれないもの（別稿の主張）}\\[.8mm]
+      {\small 代数次元 $a(M)=1$，互いに双有理型同値でない無限個の例，剛性と倉西空間，$H_2$ に捩れをもつ変種}
+    \end{column}
+    \begin{column}{.485\textwidth}
+      \head{残る問題}\\[.8mm]
+      {\small 今回の例は $\partial\bar\partial$ 補題をみたさない．$\partial\bar\partial$ 補題をみたす $K\simeq\OO$ の複素構造は $\SSS$ 上にあるか．}
+    \end{column}
+  \end{columns}
+  \vskip4mm
+  {\small\color{muted}\href{https://github.com/uedakazushi/s3xs3-lean}{github.com/uedakazushi/s3xs3-lean}}
+\end{frame}
+
+% ================================================================ 補足
+\appendix
+\section*{補足}
+\startbackup
+
+\begin{frame}{記号の対応}
+  \src{論文 §§2--7}{}
+  スライドでは，文字の重なりを避けるため論文の記号を一部変えた．
+  \vskip2mm
+  {\centering\small\renewcommand{\arraystretch}{1.08}
+  \begin{tabular}{@{}l@{\hskip8mm}l@{\hskip8mm}l@{}}
+    \toprule
+    対象 & スライド & 論文\\
+    \midrule
+    放物変換の生成元 & $\gamma_i$ & $A_i$（§4），$g$（§2）\\
+    格子への作用 & $\rho(\gamma_i)$ & $B_i$\\
+    次数 8, 12, 5 の多項式 & $P_8,\ P_{12},\ D_5$ & $A,\ B,\ D$（§4）\\
+    消える周期の群 & $\Lambda_0$ & $K$（§8）\\
+    七つの端を除いた部分 & $\Mo$ & $P$（§8）\\
+    充填の座標 & $(u_0,u_1,z)$，$(u_0,u_1,u_2)$ & $(x_0,x_1,z)$，$(x_0,x_1,x_2)$\\
+    幅 19 の乗法座標 & $(\xi,\eta)$ & $(X,Y)$（§7.2）\\
+    体積形式とその係数 & $\Omega,\ c(Q)$ & $\eta,\ u(Q)$\\
+    普遍 2-コサイクル & $\Theta$ & $\Omega_M$（§9）\\
+    指数関数 & $\ee(z)=e^{2\pi iz}$ & $E(z)=\exp(\kappa z)$，$\kappa=2\pi i$\\
+    \bottomrule
+  \end{tabular}\par}
+\end{frame}
+
+\begin{frame}{多項式の全体}
+  \src{論文 §4；Schütt--Top, Prop.~1.1}{Belyi}
+  \small\vskip-6mm
+  \begin{align*}
+    P_8 &= x^8+6x^7+21x^6+50x^5+86x^4+114x^3+109x^2+74x+28\\[1mm]
+    P_{12} &= 2x^{12}+18x^{11}+90x^{10}+312x^9+816x^8+1692x^7+2832x^6\\
+           &\qquad{}+3864x^5+4272x^4+3746x^3+2517x^2+1167x+299\\[1mm]
+    D_5 &= 4x^5+15x^4+38x^3+61x^2+62x+59
+  \end{align*}
+  \vskip-1.5mm
+  \begin{itemize}\setlength{\itemsep}{1mm}
+    \item Schütt--Top の記号では $P_8=f_{\mathrm{ST}}$，$P_{12}=2g_{\mathrm{ST}}$．
+    \item $4P_8^{\,3}-P_{12}^{\,2}=-27D_5$ と $3P_8'P_{12}-2P_8P_{12}'=1026$ から
+      $J'=-\dfrac{4104\,P_8^{\,2}P_{12}}{(27D_5)^2}$．
+    \item $D_5$ の根と幅 1 の尖点の対応（数値計算）：
+  \end{itemize}
+  \vskip1mm
+  {\centering\renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}l@{\hskip5mm}*{4}{>{$}c<{$}@{\hskip5mm}}>{$}c<{$}@{}}
+    \toprule
+    尖点 & -2 & -1/2 & 1/2 & 3/2 & 3\\
+    \midrule
+    根 & -0.035+1.449i & -0.906+1.713i & -1.868 & -0.906-1.713i & -0.035-1.449i\\
+    \bottomrule
+  \end{tabular}\par}
+\end{frame}
+
+\begin{frame}{六つの行列}
+  \src{論文 §§2--4}{Dessin, Integral}
+  \vskip-5mm
+  \[
+    \gamma_1=\begin{pmatrix}3&4\\-1&-1\end{pmatrix},\quad
+    \gamma_2=\begin{pmatrix}3&1\\-4&-1\end{pmatrix},\quad
+    \gamma_3=\begin{pmatrix}-1&1\\-4&3\end{pmatrix},
+  \]
+  \[
+    \gamma_4=\begin{pmatrix}-5&9\\-4&7\end{pmatrix},\quad
+    \gamma_5=\begin{pmatrix}-2&9\\-1&4\end{pmatrix},\quad
+    \gamma_6=\begin{pmatrix}1&19\\0&1\end{pmatrix},\qquad
+    \gamma_1\gamma_2\cdots\gamma_6=I
+  \]
+  \vskip2mm
+  {\centering\small\renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}l@{\hskip7mm}*{5}{>{$}c<{$}@{\hskip7mm}}>{$}c<{$}@{}}
+    \toprule
+    & \gamma_1 & \gamma_2 & \gamma_3 & \gamma_4 & \gamma_5 & \gamma_6\\
+    \midrule
+    固定する尖点 & -2 & -1/2 & 1/2 & 3/2 & 3 & \infty\\
+    右の頂点 $\mapsto$ 左の頂点 & -1\mapsto\infty & 0\mapsto-1 & 1\mapsto0 & 2\mapsto1 & \infty\mapsto2 & \text{--}\\
+    $(k_i^1,k_i^2)$ & (0,0) & (1,0) & (2,3) & (1,7) & (0,4) & (0,0)\\
+    \bottomrule
+  \end{tabular}\par}
+  \vskip3mm
+  \begin{itemize}
+    \item $\gamma_i=I+n_iv_i\det(v_i,\,\cdot\,)$，$\rho(\gamma_i)=I+n_iv_id_i$ で，$\rho(\gamma_1)\cdots\rho(\gamma_6)=I$ も成り立つ．
+    \item $k_i=k_i^1A+k_i^2B$ と書けるので，$\Z^4$ への作用は整数行列になる．
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{\texorpdfstring{$\tau^2+\tau+5=0$}{tau2+tau+5=0} の計算}
+  \src{論文 §2，定理 2.3 の証明}{Period}
+  積分定数 $(X,Y)\mapsto(X+a,Y+b)$，$H\mapsto H+aY-bX$ の変更で $k_i\mapsto k_i-p_ib+q_ia$．
+  $\det(v_1,v_6)=-1$ なので $k_1=k_6=0$ と規格化し，$(k_2,k_3,k_4,k_5)=(u,v,w,s)$ と書く．
+  \vskip1.5mm
+  \begin{itemize}\setlength{\itemsep}{2mm}
+    \item 合成が恒等になるための第一・第二成分の条件：
+      \[ 5u-9v+13w-16s=0,\qquad -u+v-w+s=0 \]
+      $A=u$，$B=v-2w+3s$ とおくと，解は $(u,v,w,s)=(A,\,2A+3B,\,A+7B,\,4B)$．
+    \item 第三成分の変化：
+      \[ u^2+v^2+w^2+s^2-4uv+8uw-11us-4vw+7vs-3ws=-2(A^2-AB+5B^2)=0 \]
+    \item $B=0$ なら $A=0$ となり，$k_i$ がすべて消えてしまう．よって $B\ne0$ で，$\tau=-A/B$ は $\tau^2+\tau+5=0$ をみたす．判別式は $-19$．
+  \end{itemize}
+  \vskip2mm
+  \aside{$\tau$ の二つの根は複素共役で，どちらになっても以後の構成は成り立つ．}
+\end{frame}
+
+\begin{frame}{尖点での展開}
+  \src{論文 §5}{FourierRoot, CuspIntegrals, CuspLimits}
+  $G=\bigl(\begin{smallmatrix}p&r\\q&s\end{smallmatrix}\bigr)$，$N=pt+r$，$J_G=qt+s$，$\lambda=2\pi i/n$，$Q=e^{\lambda t}$，$T(Gt)=\phi(Q)$ とおくと
+  \[ \Bigl(\frac{f(Gt)}{J_G^3}\Bigr)^2=\frac{\{\phi'(Q)\lambda Q\}^3}{\prod_j(\phi(Q)-a_j)}
+     =Q^2\cdot(\text{正則単元}),\qquad\text{よって}\quad f(Gt)=J_G^3\,Q\,\nu(Q) . \]
+  $Q=0$ で消える正則関数 $b,c,d$ を $\ b_Q=\nu/\lambda,\ \ c_Q=-b/(\lambda Q),\ \ d_Q=c\nu/\lambda\ $ で定めると，
+  \begin{align*}
+    X(Gt)&=x_0+N\,b(Q)+p\,c(Q),\\
+    Y(Gt)&=y_0+J_G\,b(Q)+q\,c(Q),\\
+    H(Gt)&=h_0+x_0\,(Y(Gt)-y_0)-y_0\,(X(Gt)-x_0)+d(Q).
+  \end{align*}
+  \begin{itemize}\setlength{\itemsep}{1mm}
+    \item $t\,Q\to0$ なので，極限は $t$ と $t+n$ の両方で $(x_0,y_0,h_0)$．係数は $k=qx_0-py_0$．
+    \item 一つの周回の式が，尖点での極限の比較だけで決まる．
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{幅 19：重なりの閉包}
+  \src{論文 §7.2}{WideBounds, WideTransitions}
+  充填の座標を，ここでは論文と同じく $x$（出発点），$y$（到着点）と書く．同種の座標なら $s=0$，異種なら $s=1$．
+  $(a,b)$ は $(\zeta^k\alpha^m,\zeta^k\beta^m)$ またはその逆順とする．\par
+  {\centering\small\renewcommand{\arraystretch}{1.25}
+  \[
+    \begin{array}{c@{\hskip8mm}cccc}
+      \toprule
+      s & P_1 & P_2 & P_3 & P_4\\ \midrule
+      0 & x_0y_1 & y_0x_1 & x_2/y_2 & y_2/x_2\\
+      1 & x_0/y_2 & x_1y_2 & x_2y_1 & y_0/x_2\\ \bottomrule
+    \end{array}
+    \qquad
+    \begin{aligned}
+      aP_1&=Q^{1-l}, & P_2/a&=Q^{l+1-s},\\
+      bP_3&=Q^{s-l}, & P_4/b&=Q^{l}.
+    \end{aligned}
+  \]\par}
+  \begin{itemize}\setlength{\itemsep}{1.4mm}
+    \item $P_i$ は極限点で連続．$m\to\pm\infty$ なら $(|a|,|b|)\to(0,\infty)$ または $(\infty,0)$ となる．
+      前者は $l<1$ と $l>0$，後者は $l>s-1$ と $l<s$ を同時に要求し，整数 $l$ は存在しない．
+    \item よって $m,k$ は有限個で，さらに $0\le l\le s$．残る変換は正則に延びる．
+      \[ s=0:\ (ax_0,\,x_1/a,\,bx_2)\qquad
+         s=1:\ \Bigl(bx_2,\frac{Q}{bx_2},\frac{a}{x_1}\Bigr),\ \Bigl(bQx_2,\frac{1}{bx_2},ax_0\Bigr) \]
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{整数行列}
+  \src{論文 §3，§9}{Integral, Exterior, DualCycles}
+  {\small
+  $\symsfup{D}$ の列を $n_iv_i$ の前半二成分，$\symsfup{R}$ の行を $d_i\,\rho(\gamma_{i+1})\cdots\rho(\gamma_6)$ とする．
+  \[
+    {}^t\symsfup{S}=\begin{pmatrix}-2&2&-1&0&0&0\\-3&4&-2&0&0&0\end{pmatrix},\qquad
+    \symsfup{Q}=\begin{pmatrix}0&-4&-8&-12&-9&-40\\0&0&0&0&0&1\\0&-1&-2&-2&-1&-3\\0&-1&-2&-3&-2&-6\end{pmatrix}
+  \]
+  \[ \symsfup{D}\symsfup{R}=0,\quad \symsfup{D}\symsfup{S}=I_2,\quad \symsfup{Q}\symsfup{R}=I_4,\quad
+     \symsfup{Q}\symsfup{S}=0,\quad \symsfup{R}\symsfup{Q}+\symsfup{S}\symsfup{D}=I_6 \]
+  }
+  \begin{itemize}\setlength{\itemsep}{1.4mm}
+    \item $\sum_i(\rho(\gamma_i)-1)c_i=0$ となる $c\in(\Z^4)^6$ は，一つの $x\in\Z^4$ の周回と，各 $\rho(\gamma_i)$ の固定元に分解できる．これで周期ごとの補正が整数上で解ける．
+    \item $\bigwedge^2\Z^4$ を $\rho(\gamma_i)x\wedge\rho(\gamma_i)y-x\wedge y$ で割ると $\Z$ になり，後ろ二成分の小行列式で測れる．$(e_1+jv_6)\wedge e_2$ の値は $1$．
+    \item 五つの等式は Lean の \code{decide} で検査した．
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{手術の前後の完全列}
+  \src{論文 §11}{HandlePair, LocalDual, SurgeryDual}
+  共通のハンドル体を $W$ とする（整数係数）．旧側では，$g_*$ が基底元の一つを送るので
+  \[ 0\to H_4(W)\to H_3(S^3)\xrightarrow{\ g_*\ }H_3(M)\to H_3(W)\to0,\qquad H_2(W)=0 \]
+  から $H_4(W)=0$，$H_3(W)\simeq\Z$．新側では $H_4(Y)=0$ と
+  \[ 0\to H_3(Y)\to H_3(W)\xrightarrow{\ p\ }H_2(S^2)\to H_2(Y)\to0 . \]
+  \begin{itemize}\setlength{\itemsep}{1.5mm}
+    \item 双対性から $\operatorname{Hom}(H_2(Y),\Z)\simeq H_4(Y)=0$．$p=0$ なら $H_2(Y)\simeq\Z$ となるので $p\neq0$，よって $H_3(Y)=0$．
+    \item $H_3(Y)=0$ から鎖複体が分裂し，$H_4(Y)=0$ と合わせて $H_2(Y)\simeq H^4(Y)=0$．\\
+      ここで $H_2(Y)$ の自由性は仮定していない．
+    \item 残りの次数は，連結性，双対性，次元評価による．
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{mathlib だけで書いた独立な命題}
+  \src{論文 §1.1}{Independent, Comparison}
+\begin{lean}
+\kw{abbrev} \nm{S} := ↥(Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1)
+\kw{abbrev} \nm{X} := S × S
+\kw{abbrev} \nm{V} := EuclideanSpace ℂ (Fin 3)
+\end{lean}
+\leangap
+\begin{lean}
+\kw{def} \nm{assertion} : Prop :=
+  ∃ (_ : ChartedSpace V X) (_ : IsManifold 𝓘(ℂ,V) ω X),
+    ContMDiff 𝓘(ℝ,V) ((𝓡 3).prod (𝓡 3)) ∞ (@id X) ∧
+    ContMDiff ((𝓡 3).prod (𝓡 3)) 𝓘(ℝ,V) ∞ (@id X) ∧
+    ∃ η : (x : X) → ContinuousAlternatingMap ℂ (TangentSpace 𝓘(ℂ,V) x) ℂ (Fin 3),
+      (∀ x, η x ≠ 0) ∧
+      ∀ p : X, AnalyticOnNhd ℂ
+        (fun z : V ↦ η ((chartAt V p).symm z)
+          (fun i : Fin 3 ↦ mfderiv 𝓘(ℂ,V) 𝓘(ℂ,V) (chartAt V p).symm z
+            (EuclideanSpace.single i (1 : ℂ))))
+        (chartAt V p).target
+\end{lean}
+\leangap
+\begin{lean}
+\kw{theorem} \nm{compare} : S3xS3.Target ↔ assertion
+\end{lean}
+  \vskip1mm
+  {\small 恒等写像は両方向に $C^\infty$，三形式の係数は通常のチャートの像の上で解析的．}
+\end{frame}
+
+\begin{frame}{論文と Lean の対応}
+  \src{}{}
+  {\centering\footnotesize\renewcommand{\arraystretch}{1.24}
+  \begin{tabular}{@{}l@{\hskip6mm}l@{\hskip6mm}l@{}}
+    \toprule
+    主張 & 論文 & Lean の宣言\\
+    \midrule
+    $\tau^2+\tau+5=0$ & 定理 2.3 & \code{period_of_fixed}\\
+    周期の非自明性 & 定理 5.1 & \code{Six.nontrivial}，\code{exists_marked_family}\\
+    正則部分の族と三形式 & 定理 6.1 & \code{Six.regular_volume_atlas}\\
+    コンパクト化と $\Omega$ & 定理 7.1 & \code{compact_volume_model}\\
+    $\pi_1(M)=1$ & 定理 8.1 & \code{Six.simply}\\
+    $H_2(M;\Z)=0$ & 定理 9.1 & \code{Six.hTwo}\\
+    $\chi(M)=0$，$H_3(M;\Z)\simeq\Z^2$ & 定理 10.2 & \code{Six.euler_zero}，\code{Six.hThree}\\
+    手術 & 定理 11.1 & \code{Six.surgery}\\
+    逆手術 & 命題 12.1 & \code{inverse_surgery}\\
+    $M\cong\SSS$ & §13 & \code{Six.product_diffeomorph}\\
+    主定理 & 定理 1.1 & \code{S3xS3.exists_k_trivial}\\
+    \bottomrule
+  \end{tabular}\par}
+\end{frame}
+
+\begin{frame}{文献}
+  \fontsize{8.2}{10.8}\selectfont
+  \begin{itemize}\setlength{\itemsep}{.7mm}
+    \item[] [論文]　『六つの放物変換と正則体積形式』，研究草稿 v1.0，\href{https://github.com/uedakazushi/s3xs3-lean}{s3xs3-lean}, papers/s3xs3-lean.tex
+    \item[] [別稿]　『$\SSS$ 上の正則体積形式と極大楕円 K3 曲面』，研究草稿 v0.53.1，\href{https://github.com/uedakazushi/reids-fantasy}{reids-fantasy}, papers/volume-sphere.tex
+    \item[] M.~Reid, The moduli space of 3-folds with $K=0$ may nevertheless be irreducible, Math.~Ann.~278 (1987) 329--334
+    \item[] R.~Friedman, The $\partial\bar\partial$-lemma for general Clemens manifolds, \href{https://arxiv.org/abs/1708.00828}{arXiv:1708.00828}
+    \item[] P.~Lu, G.~Tian, The complex structures on connected sums of $\SSS$, Sympos.~Math.~36 (1996) 284--293
+    \item[] M.~Rossi, Geometric transitions, \href{https://arxiv.org/abs/math/0412514}{arXiv:math/0412514}
+    \item[] E.~Calabi, B.~Eckmann, A class of compact, complex manifolds which are not algebraic, Ann.~of Math.~58 (1953) 494--500
+    \item[] M.~Schütt, J.~Top, Arithmetic of the $[19,1,1,1,1,1]$ fibration, \href{https://arxiv.org/abs/math/0510063}{arXiv:math/0510063}
+    \item[] C.~T.~C.~Wall, Classification problems in differential topology. V, Invent.~Math.~1 (1966) 355--374
+    \item[] MathOverflow \href{https://mathoverflow.net/q/438252}{438252}
+    \item[] \href{https://github.com/deancureton/sphere-six-complex}{sphere-six-complex}, \href{https://github.com/deancureton/lean-proofs}{lean-proofs}, \href{https://github.com/deancureton/differential-geometry}{differential-geometry}, \href{https://github.com/TauCetiProject/TauCeti}{TauCeti}（固定した版は s3xs3-lean の lake-manifest.json）
+  \end{itemize}
+\end{frame}
+
+\end{document}

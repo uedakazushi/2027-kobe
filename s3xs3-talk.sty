@@ -1,0 +1,148 @@
+% s3xs3-talk.sty ― 講演スライドの体裁（書体・配色・雛形）
+% 内容は slides.tex に書き，見た目の変更はこのファイルだけで済むようにする．
+% 書体はすべて TeX Live / MacTeX (full) に入っているものを使う．
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{s3xs3-talk}[2026/12/30 Beamer style for the S3xS3 talk]
+
+% ---------------------------------------------------------------- 書体
+% 和文と欧文は原ノ味角ゴシック，数式は STIX Two Math，Lean のコードは JuliaMono
+\RequirePackage{etoolbox,amsmath,mathtools}
+\RequirePackage[no-math]{fontspec}
+\RequirePackage[no-math]{luatexja-fontspec}
+\RequirePackage[warnings-off={mathtools-colon,mathtools-overbracket}]{unicode-math}
+\usefonttheme{professionalfonts}
+\setsansfont{HaranoAjiGothic-Regular.otf}[BoldFont=HaranoAjiGothic-Bold.otf]
+\setmainjfont{HaranoAjiGothic-Regular.otf}[BoldFont=HaranoAjiGothic-Bold.otf]
+\setsansjfont{HaranoAjiGothic-Regular.otf}[BoldFont=HaranoAjiGothic-Bold.otf]
+\renewcommand{\kanjifamilydefault}{\gtdefault}
+% STIX Two Math の斜体 P は下付き添字を詰めすぎるので，この文字の字間情報だけを外す
+\directlua{
+  luatexbase.add_to_callback("luaotfload.patch_font", function(fontdata)
+    local c = fontdata.MathConstants and fontdata.characters[0x1D443]
+    if c then c.mathkern = nil; c.mathkerns = nil end
+  end, "s3xs3-talk.italic-P")}
+\setmathfont{STIXTwoMath-Regular.otf}
+\setmathfontface\mathrm{STIXTwoText-Regular.otf}
+\setoperatorfont\mathrm
+% 原ノ味の § は全角なので，前後の空きを詰めて使う
+\RequirePackage{newunicodechar}
+\ltjsetparameter{jacharrange={-8}}
+\newunicodechar{§}{\makebox[.62em][c]{\char"A7}}
+% JuliaMono がない古い TeX Live では DejaVu Sans Mono を使う
+\IfFontExistsTF{JuliaMono-Regular.ttf}
+  {\newfontfamily\leanfont{JuliaMono-Regular.ttf}[Scale=.82,Contextuals=AlternateOff]}
+  {\directlua{luaotfload.add_fallback("leanfallback",{"STIXTwoMath-Regular.otf:mode=node;"})}
+   \newfontfamily\leanfont{DejaVuSansMono.ttf}[Scale=.82,RawFeature={fallback=leanfallback}]}
+
+% ---------------------------------------------------------------- 配色
+\definecolor{ink}{HTML}{1D2733}
+\definecolor{navy}{HTML}{1F3A5F}
+\definecolor{accent}{HTML}{C2452D}
+\definecolor{teal}{HTML}{1E7B74}
+\definecolor{muted}{HTML}{66727F}
+\definecolor{hair}{HTML}{CBD3DB}
+\definecolor{pale}{HTML}{EEF2F6}
+\definecolor{paleteal}{HTML}{DDEEEB}
+\definecolor{paleaccent}{HTML}{FAE6E1}
+
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{alerted text}{fg=accent}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamercolor{itemize item}{fg=navy}
+\setbeamercolor{itemize subitem}{fg=muted}
+\setbeamercolor{enumerate item}{fg=navy}
+
+% ---------------------------------------------------------------- 雛形
+\RequirePackage{booktabs,array,tcolorbox,fancyvrb,tikz}
+\tcbuselibrary{skins}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.markings}
+\tikzset{>={Stealth[length=2.2mm,width=1.7mm]}}
+
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\raisebox{.32ex}{\rule{.85ex}{.85ex}}}
+\setbeamertemplate{itemize subitem}{--}
+\setbeamertemplate{enumerate item}{\insertenumlabel.}
+\setbeamerfont{frametitle}{size=\fontsize{16}{20}\selectfont,series=\bfseries}
+% 別行立て数式の前後を標準より詰める
+\newcommand{\talk@displayskips}{%
+  \abovedisplayskip=2.2mm plus .5mm minus .7mm \belowdisplayskip=\abovedisplayskip
+  \abovedisplayshortskip=1.2mm plus .5mm \belowdisplayshortskip=1.8mm plus .5mm minus .5mm}
+\appto\normalsize{\talk@displayskips}\appto\small{\talk@displayskips}
+% 別行立て数式の直後の箇条書きに空行が入るのを防ぐ
+\BeforeBeginEnvironment{itemize}{\par}
+\BeforeBeginEnvironment{enumerate}{\par}
+\setlength{\leftmargini}{1.25em}
+\setlength{\leftmarginii}{1.1em}
+
+% 上端：節の一覧（現在の節を濃く表示）
+\setbeamerfont{section in head/foot}{size=\fontsize{7}{9}\selectfont}
+\setbeamercolor{section in head/foot}{fg=navy}
+\setbeamertemplate{section in head/foot}{\insertsectionhead}
+\setbeamertemplate{section in head/foot shaded}{\color{muted!55}\insertsectionhead}
+\setbeamertemplate{headline}{%
+  \vskip2.6mm\hbox to\paperwidth{\hfill
+    \usebeamerfont{section in head/foot}\usebeamercolor[fg]{section in head/foot}%
+    \insertsectionnavigationhorizontal{.62\paperwidth}{\hfill}{}\hskip7mm}\vskip-2.2mm}
+\setbeamertemplate{frametitle}{%
+  \vskip1.4mm{\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par}%
+  \vskip-1mm}
+
+% 下端：出典（\src{論文などの節}{Lean のファイル名}）とページ番号
+\newcommand{\talk@src}{}
+\newcommand{\src}[2]{\gdef\talk@src{#1\ifblank{#2}{}{\qquad Lean\,: #2}}}
+\BeforeBeginEnvironment{frame}{\gdef\talk@src{}}
+\newcommand{\talk@total}{\inserttotalframenumber}
+\setbeamertemplate{footline}{%
+  \hbox to\paperwidth{\hskip9mm\fontsize{7}{9}\selectfont\color{muted}\talk@src\hfill
+    \insertframenumber\,/\,\talk@total\hskip9mm}\vskip3mm}
+
+% 補足：番号を A1, A2, … とし，総数に数えない
+\newcommand{\startbackup}{%
+  \immediate\write\@auxout{\string\gdef\string\talk@mainlast{\the\c@framenumber}}%
+  \setcounter{framenumber}{0}%
+  \setbeamertemplate{footline}{%
+    \hbox to\paperwidth{\hskip9mm\fontsize{7}{9}\selectfont\color{muted}\talk@src\hfill
+      補足 A\insertframenumber\hskip9mm}\vskip3mm}}
+\AtBeginDocument{\ifdefined\talk@mainlast\renewcommand{\talk@total}{\talk@mainlast}\fi}
+
+% 定理などの枠
+\newtcolorbox{statementbox}{enhanced,boxrule=0pt,frame hidden,arc=1.2mm,colback=pale,
+  left=3mm,right=3mm,top=1.8mm,bottom=1.8mm,before skip=2.4mm,after skip=2.8mm}
+\newenvironment{statement}[1]
+  {\begin{statementbox}{\bfseries\color{navy}#1}\hskip.9em\ignorespaces}
+  {\end{statementbox}}
+% 小見出しつきの区画
+\newcommand{\head}[1]{{\bfseries\color{navy}#1}}
+\newcommand{\aside}[1]{{\small\color{muted}#1}}
+
+% ---------------------------------------------------------------- Lean のコード
+% \kw{…} は予約語，\nm{…} は名前の色づけ．定義の間は環境を分けて \leangap をはさむ
+\DefineVerbatimEnvironment{lean}{Verbatim}{%
+  commandchars=\\\{\},fontsize=\fontsize{8.4}{10.9}\selectfont,formatcom=\leansetup,
+  listparameters={\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\parskip}{0pt}}}
+\newcommand{\leangap}{\vskip1.6mm}
+\newcommand{\leansetup}{\ltjsetparameter{jacharrange={-2,-3,-9}}\leanfont\color{ink}}
+\newcommand{\code}[1]{{\leansetup\detokenize{#1}}}
+\newcommand{\kw}[1]{\textcolor{accent}{#1}}
+\newcommand{\nm}[1]{\textcolor{navy}{#1}}
+
+% ---------------------------------------------------------------- 記号
+\newcommand{\C}{\symbb C}
+\newcommand{\R}{\symbb R}
+\newcommand{\Z}{\symbb Z}
+\newcommand{\Q}{\symbb Q}
+\newcommand{\HH}{\symbb H}
+\newcommand{\PP}{\symbb P}
+\newcommand{\OO}{\symcal O}
+\newcommand{\dd}{\symup d}
+\newcommand{\ee}{\symbfup e}
+\newcommand{\SSS}{S^3\times S^3}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\PSLZ}{\mathrm{PSL}_2(\Z)}
+\DeclareMathOperator{\Img}{Im}
+\newcommand{\Mo}{M^{\circ}}
+
+\endinput

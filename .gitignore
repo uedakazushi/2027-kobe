@@ -1,0 +1,11 @@
+# LaTeX の中間ファイル（slides.pdf は配布用に追跡する）
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
