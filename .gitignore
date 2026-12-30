@@ -1,0 +1,9 @@
+/build/
+*.synctex.gz
+*.aux
+*.log
+*.nav
+*.snm
+*.toc
+*.fls
+*.fdb_latexmk
