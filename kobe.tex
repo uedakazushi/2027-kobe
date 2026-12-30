@@ -1,0 +1,824 @@
+% Kobe, 2026-12-31 / v1.0
+% Source: uedakazushi/s3xs3-lean, d68b5e1d66b375a30fd9d46f106192698ff08a3f
+\RequirePackage{fix-cm}
+\ifdefined\KobeNotes
+  \PassOptionsToPackage{draft,bookmarks=false}{hyperref}
+\fi
+\documentclass[aspectratio=169,11pt]{beamer}
+\usefonttheme{professionalfonts}
+\usepackage{lmodern}
+\usepackage{luatexja,luatexja-fontspec}
+\usepackage{amsmath,amssymb,mathtools,booktabs,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\setsansjfont[BoldFont=HaranoAjiGothic-Bold.otf]{HaranoAjiGothic-Regular.otf}
+\renewcommand{\kanjifamilydefault}{\gtdefault}
+\setsansfont[BoldFont=lmsans10-bold.otf,ItalicFont=lmsans10-oblique.otf]{lmsans10-regular.otf}
+\setmonofont[BoldFont=lmmonolt10-bold.otf]{lmmono10-regular.otf}
+\ifdefined\KobeEnglish
+  \newcommand{\bi}[2]{#2}
+\else
+  \newcommand{\bi}[2]{#1}
+\fi
+\ifdefined\KobeNotes
+  \usepackage{pgfpages}
+  \setbeameroption{show notes on second screen=right}
+\else
+  \setbeameroption{hide notes}
+\fi
+\definecolor{ink}{HTML}{132B42}
+\definecolor{sea}{HTML}{006D69}
+\definecolor{terra}{HTML}{A33E1E}
+\definecolor{slate}{HTML}{465E73}
+\definecolor{foam}{HTML}{83E3D0}
+\definecolor{sun}{HTML}{FFC486}
+\definecolor{tint}{HTML}{DBF2ED}
+\definecolor{paper}{HTML}{FCFCF9}
+\setbeamercolor{normal text}{fg=ink,bg=paper}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{structure}{fg=sea}
+\setbeamercolor{alerted text}{fg=terra}
+\setbeamercolor{footline}{fg=slate}
+\setbeamercolor{note page}{bg=white,fg=ink}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{note page}[plain]
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\setbeamerfont{frametitle}{size=\fontsize{16}{19},series=\bfseries}
+\setbeamerfont{footline}{size=\fontsize{8}{10}}
+\setbeamertemplate{frametitle}{\vspace*{4mm}\raggedright\insertframetitle\strut\par}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=5mm,dp=3mm,leftskip=9mm,rightskip=9mm]{footline}%
+   \usebeamerfont{footline}\insertsectionhead\hfill\insertframenumber
+  \end{beamercolorbox}}
+\newcommand{\talknote}[2]{\note{\raggedright\normalsize\vspace*{4mm}
+   {\color{sea}\bfseries\insertframenumber\quad\insertframetitle}\par\medskip
+   #1\par\bigskip{\footnotesize\color{slate}参照箇所\quad #2}}}
+\newcommand{\key}[1]{{\color{sea}\bfseries #1}}
+\newcommand{\hot}[1]{{\color{terra}#1}}
+\newcommand{\focal}[1]{{\color{sea}\displaystyle #1}}
+\newcommand{\aside}[1]{\par\medskip{\small\color{slate}#1\par}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\src}[2]{\href{https://github.com/uedakazushi/s3xs3-lean/blob/d68b5e1d66b375a30fd9d46f106192698ff08a3f/#1}{\textcolor{sea}{#2}}}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\sprod}{S^3\!\times S^3}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\diff}{\mathrel{\cong_{\mathrm{diff}}}}
+% Orthogonal arcs in the disc. Cayley images of infinity, -2, -1, -1/2,
+% 0, 1/2, 1, 3/2, 2, 3 under t |-> i(t-a)/(t-conj(a)), a=1/2+1.6i.
+\newcommand{\discdecagon}{%
+  \begin{tikzpicture}[scale=2.9]
+   \draw[foam!40!ink,line width=.5pt] (0,0) circle[radius=1];
+   \path[fill=sea!40!ink,draw=foam,line width=1pt,line join=round]
+   (90:1) \foreach \a/\b in {90/155.2385,155.2385/183.6952,
+   183.6952/205.9892,205.9892/235.292,235.292/270,270/304.708,
+   304.708/334.0108,334.0108/356.3048,356.3048/384.7615,384.7615/450}
+   {arc[start angle={\a-90},end angle={\b-270},radius={tan((\b-\a)/2)}]} -- cycle;
+   \foreach \a/\b in {90/183.6952,90/235.292,304.708/450,356.3048/450,
+    183.6952/235.292,235.292/304.708,304.708/356.3048}
+    \draw[foam!55!ink,line width=.68pt] (\a:1)
+       arc[start angle={\a-90},end angle={\b-270},radius={tan((\b-\a)/2)}];
+   \foreach \a in {90,183.6952,235.292,304.708,356.3048}
+     \fill[foam] (\a:1) circle[radius=1.45pt];
+   \foreach \a in {155.2385,205.9892,270,334.0108,384.7615}
+     \fill[sun] (\a:1) circle[radius=1.65pt];
+  \end{tikzpicture}}
+\title{\texorpdfstring{\bi{$\sprod$ 上の正則体積形式}{A holomorphic volume form on $\sprod$}}{A holomorphic volume form on S³ × S³}}
+\author{Kazushi Ueda}
+\date{9 February 2027}
+\hypersetup{pdflang=\bi{ja}{en},pdfsubject={Complex geometry and formalization in Lean 4}}
+\begin{document}
+
+{\setbeamercolor{background canvas}{bg=ink}
+\begin{frame}[plain]
+ \begin{columns}[onlytextwidth,c]
+  \begin{column}{.563\textwidth}
+    \color{white}
+    {\color{foam}\fontsize{25}{29}\selectfont $\displaystyle S^3\times S^3$\par}
+    \medskip
+    {\fontsize{19}{23}\selectfont\bfseries
+     \bi{球面の積の上の\\正則体積形式}{A holomorphic\\volume form on a\\product of spheres}\par}
+    \medskip
+    {\color{foam}\large\bi{六つの放物変換と Lean 4}{Six parabolic maps and Lean 4}\par}
+    \vspace{7mm}
+    \bi{植田 一石\quad 東京大学}{Kazushi Ueda\quad University of Tokyo}\par
+  \end{column}
+  \begin{column}{.43\textwidth}\centering\discdecagon\end{column}
+ \end{columns}
+ \vspace{3mm}
+ {\small\color{white}\href{https://sites.google.com/view/moduli-singularities-etc/}{Moduli spaces, singularities and related topics}\hfill
+   Kobe University\quad \textit{9 February 2027}\par}
+ \talknote{三次元球面を二つ掛けた実六次元多様体を固定する。右の理想十角形の八つの三角形から、複素座標を貼るための六つの行列を取り出す。今日は構成と、その全体をどのように形式化したかを話す。}{主稿 §§1, 4。図は上半平面を円板に移したもの。}
+\end{frame}}
+
+\section{\bi{存在問題}{The existence problem}}
+\begin{frame}{\bi{二つの Betti 数は同時に最小になるか}{Can both Betti numbers be minimal?}}
+ \bi{単連結なコンパクト複素三次元多様体 $M$ で、$K_M\simeq\OO_M$ とする。}
+    {Let $M$ be a simply connected compact complex threefold with $K_M\simeq\OO_M$.}
+ \[
+     \focal{b_2(M)=0,\qquad b_3(M)=2}\quad\text{?}
+ \]
+ \bi{零点のない正則三形式 $\eta$ をとる。$\dd\eta=0$ であり、}
+    {A nowhere vanishing holomorphic three-form $\eta$ is closed, and}
+ \[
+  \int_M i\,\eta\wedge\bar\eta>0
+     \quad\Longrightarrow\quad [\eta], [\bar\eta]\ 
+     \bi{\text{は一次独立}}{\text{are independent in }H^3(M;\C)}.
+ \]
+ \bi{したがって $b_3\ge 2$。また $b_2=0$ なら Kähler 形式は存在しない。}
+    {Thus $b_3\ge 2$. If $b_2=0$, no Kähler form can exist.}
+ \aside{\href{https://mathoverflow.net/q/438252}{MathOverflow 438252}\quad
+  \textit{Minimal Betti numbers of simply-connected threefolds with trivial canonical class} (2023)}
+ \talknote{Kähler 性を仮定しない点が大事。三形式とその共役は自己との積が零で、互いの積の積分が非零だから独立。一方 Kähler 形式が完全なら三乗の積分が零になってしまう。}{MathOverflow 438252、主稿 §1。}
+\end{frame}
+
+\begin{frame}{\bi{標準の滑らかな積の上での存在定理}{Existence on the standard smooth product}}
+ \key{\bi{定理}{Theorem}}\quad
+ \bi{二つの単位球面の積 $P=\sprod$ に、標準の滑らかな構造と両立する複素構造 $J$ と、至る所消えない正則三形式 $\eta$ が存在する。}
+    {The product $P=\sprod$ of two unit spheres admits a complex structure $J$ compatible with its standard smooth structure and a nowhere vanishing holomorphic three-form $\eta$.}
+ \medskip
+ \[
+   \focal{K_{(P,J)}\simeq\OO_{(P,J)}}\,,\qquad
+   \pi_1(P)=0,\quad H_2(P;\Z)=0,\quad H_3(P;\Z)=\Z^2 .
+ \]
+ \medskip
+ \bi{$H^2(P;\Z)=0$ からは $c_1(K)=0$ までは分かる。\\
+     正則な自明化を与えるために、$\eta$ を座標ごとに構成する。}
+    {Topology gives $c_1(K)=0$ since $H^2(P;\Z)=0$. For holomorphic triviality we will construct $\eta$ in coordinates.}
+ \aside{\src{Bridge/Final.lean}{\code{S3xS3.exists_k_trivial}}\quad
+   \bi{Lean 4 で証明したのは一例の存在。}{The Lean 4 theorem asserts existence of one example.}}
+ \talknote{固定した台集合の上での主張であり、同じ Betti 数の多様体を得ただけでは足りない。正則な自明性と位相的な自明性の差を強調する。非同型な構造の個数や剛性は別の問題。}{主稿 定理1.1、S3xS3/Statement.lean、Bridge/Final.lean。}
+\end{frame}
+
+\begin{frame}{\bi{証明の方針}{How the proof fits together}}
+ \begin{columns}[onlytextwidth,c]
+ \begin{column}{.48\textwidth}
+  \key{\bi{複素構造の構成}{Complex geometry}}\par\medskip
+  \bi{六点を除いた $\PP^1$ 上で、楕円曲線を楕円曲線で拡大する。}
+     {Over a six-punctured sphere, build a family of extensions of one elliptic curve by another.}
+  \[
+    E_t\lhook\joinrel\longrightarrow A_t
+      \longrightarrow E_\tau
+  \]
+  \bi{六つの特異ファイバーを加え、平滑な値でも一度貼り替える。}
+     {Fill in six singular fibres and change the gluing over one regular value.}
+ \end{column}
+ \begin{column}{.46\textwidth}
+  \key{\bi{実多様体の同定}{Smooth topology}}\par\medskip
+  \bi{同じ周期のデータから $\pi_1$ と整数ホモロジーを計算する。}
+     {Use the same periods to compute $\pi_1$ and integral homology.}
+  \[
+      M\ \xrightarrow{\ \bi{\text{手術}}{\text{surgery}}\ }\ Y\diff S^6
+  \]
+  \bi{逆手術で $M\diff\sprod$ を得て、複素構造と三形式を移す。}
+     {Reverse the surgery to identify $M$ with $\sprod$ and transfer the atlas and form.}
+ \end{column}
+ \end{columns}
+ \vspace{5mm}
+ \centering\hot{\bi{鍵は、どの周期が充填で消えるかにある。}
+                    {Which periods become contractible when we fill the punctures?}}
+ \talknote{正則部分には零切断がある。最後まで切断が残ると底の二次ホモロジーも残ってしまう。この問題が、平滑な一点で貼り替える理由になる。}{主稿 §§3, 6--13。}
+\end{frame}
+
+\section{\bi{六つの尖点}{Six cusps}}
+\begin{frame}{\bi{尖点幅は一周に必要な平行移動の長さ}{Cusp width measures one turn}}
+ \begin{columns}[onlytextwidth,c]
+ \begin{column}{.455\textwidth}
+ \centering
+ \begin{tikzpicture}[x=1cm,y=1cm,>=Stealth]
+  \fill[tint] (.4,2.7) rectangle (4.8,4.4);
+  \foreach \x in {.4,4.8}{\draw[thick,sea,->] (\x,2.5)--(\x,4.65);}
+  \draw[terra,very thick,->] (.4,3.45)--node[above]{$t\longmapsto t+n$} (4.8,3.45);
+  \fill[terra] (.4,3.45) circle (1.6pt);
+  \draw[ink,->] (2.6,2.95)--node[right]{$Q$}(2.6,2.02);
+  \fill[tint] (2.6,1) circle (.90);
+  \draw[sea,thick] (2.6,1) circle (.90);
+  \draw[very thick,terra,->] (3.2,1) arc[start angle=0,end angle=330,radius=.60];
+  \draw[ink,fill=paper] (2.6,1) circle (2.2pt);
+  \node[right] at (3.6,1) {$\Delta^*$};
+ \end{tikzpicture}
+ \end{column}
+ \begin{column}{.535\textwidth}
+ \bi{尖点を整数行列で $\infty$ に移す。安定化群に属する最小の正の平行移動量 $n$ が\key{尖点幅}。}
+    {Move the cusp to $\infty$ by an integral change of basis. Its \key{width} is the least positive translation length $n$ in the stabilizer.}
+ \[
+      \focal{Q=\exp(2\pi i\,t/n)}
+ \]
+ \bi{$t$ が $n$ だけ進むと $Q$ は原点を一周する。今回の六つの幅は}
+    {A displacement by $n$ traces one circle around $0$. Our widths are}
+ \[
+      1,\ 1,\ 1,\ 1,\ 1,\ \hot{19}.
+ \]
+ \end{column}
+ \end{columns}
+ \talknote{座標変換は行列式1の整数行列で行う。上半平面の十分高い部分の帯の両側を同一視する。幅19では通常の指数関数はこの円板座標の19乗になる。}{主稿 §4、Bridge/CuspCoordinates.lean。}
+\end{frame}
+
+\begin{frame}{\bi{幅の出所は極大楕円 K3 曲面}{The widths come from an extremal elliptic K3 surface}}
+ \bi{Schütt--Top の命題 1.1 に現れる多項式を $P_8=f_{\rm ST}$、$R_{12}=2g_{\rm ST}$ とする。}
+    {Take $P_8=f_{\rm ST}$ and $R_{12}=2g_{\rm ST}$ from Schütt--Top, Proposition 1.1.}
+ \[
+    4P_8^3-R_{12}^2=-27D,\qquad
+    D(x)=4x^5+15x^4+38x^3+61x^2+62x+59 .
+ \]
+ \bi{正規化した $j$ 写像は次数 $24$ で、分岐は三つの値の上に集中する。}
+    {The normalized $j$-map has degree $24$, with only three branch values.}
+ \begin{columns}[onlytextwidth,c]
+ \begin{column}{.46\textwidth}
+ \[
+   \focal{J(x)=\frac{4P_8(x)^3}{-27D(x)}}
+ \]
+ \end{column}
+ \begin{column}{.51\textwidth}
+ \centering
+ \begin{tabular}{@{}rcl@{}}
+ $0$ & $3^8$ & \bi{三重の零点が八つ}{eight triple zeros}\\[2pt]
+ $1$ & $2^{12}$ & \bi{二重の点が十二個}{twelve double points}\\[2pt]
+ $\infty$ & $1^5\,\hot{19}$ & \bi{五つの単純極と無限遠}{five simple poles and $\infty$}
+ \end{tabular}
+ \end{column}
+ \end{columns}
+ \aside{\bi{無限遠での極の位数は $24-5=19$。}{The pole at infinity has order $24-5=19$.}
+ \quad\href{https://arxiv.org/abs/math/0510063}{Schütt--Top (2006), Prop. 1.1 (Iron, Shioda)}}
+ \talknote{出発点の楕円 K3 は特異ファイバーが $I_1$ 五つと $I_{19}$ 一つ。これから作る三次元多様体の特異ファイバーの成分数と混同しない。恒等式と微分の式で分岐を確認できる。}{主稿 §4、Schütt--Top, Arithmetic of the [19,1,1,1,1,1] fibration, Prop. 1.1。}
+\end{frame}
+
+\begin{frame}{\bi{スケールを残すと分岐が消える}{Keeping the scale removes the branching}}
+ \bi{上半平面で $J(x(t))=j_{\mathrm{norm}}(t)$ を解きたい。二変数に戻して}
+    {To solve $J(x(t))=j_{\mathrm{norm}}(t)$ on $\HH$, lift the modular forms together.}
+ \[
+  \focal{\Phi(x,s)=\big(s^2 P_8(x),\,s^3 R_{12}(x)\big)=(E_4(t),2E_6(t)).}
+ \]
+ \[
+  \det D\Phi=s^4(3P_8'R_{12}-2P_8R_{12}')=\hot{1026s^4}.
+ \]
+ \bi{$4u^3-v^2\ne0$ の上で $\Phi$ は不分岐。$u=0$ でも $8\cdot3$ 枚、$v=0$ でも $12\cdot2$ 枚で、常に $24$ 枚ある。}
+    {Over $4u^3-v^2\ne0$, the map is unramified with $24$ sheets, including $8\cdot3$ above $u=0$ and $12\cdot2$ above $v=0$.}
+ \aside{\bi{$\HH$ は単連結なので一枚を選べる。Ramanujan の微分方程式から $x'(t)\ne0$。}
+   {Simple connectivity of $\HH$ gives a lift. Ramanujan's equations give $x'(t)\ne0$.}}
+ \talknote{通常の値では $J$ の逆像が24点あり、$s^2$ と $s^3$ が決まるので各点に対し $s$ は一意。例外値ではスケールの選択肢が増える。局所同相で有限ファイバーの濃度が一定なら被覆になる。}{主稿 §4、S3xS3/Decagon/Scaled.lean、Bridge/MarkedCover.lean。}
+\end{frame}
+
+\begin{frame}{\bi{24 枚のシートを十角形に並べる}{A decagon labels the 24 sheets}}
+ \begin{columns}[onlytextwidth,c]
+ \begin{column}{.51\textwidth}
+ \centering
+ \begin{tikzpicture}[x=1.25cm,y=1.25cm]
+  \fill[tint] (-2,2.35)--(-2,0)
+    arc (180:0:.5) \foreach \i in {1,...,6}{arc (180:0:.25)}
+    arc (180:0:.5) -- (3,2.35)--cycle;
+  \foreach \i in {-1,0,1,2} \draw[slate!70] (\i,0)--(\i,2.35);
+  \foreach \i in {-1,0,1} \draw[slate!70] (\i,0) arc (180:0:.5);
+  \draw[sea,very thick] (-2,2.35)--(-2,0) arc (180:0:.5)
+   \foreach \i in {1,...,6}{arc (180:0:.25)} arc (180:0:.5)--(3,2.35);
+  \foreach \x in {-1,0,1,2} \fill[sea] (\x,0) circle[radius=1.5pt] node[below=2pt] {\small $\x$};
+  \foreach \x/\l in {-2/-2,-.5/{-\frac12},.5/{\frac12},1.5/{\frac32},3/3}
+    \fill[terra] (\x,0) circle[radius=1.6pt] node[below=2pt]{\small $\l$};
+  \node[sea] at (.5,2.6) {$\infty$};
+  \foreach \i in {-2,-1,0,1,2}
+    \node[slate] at (\i+.5,1.28) {\small $\triangle$};
+ \end{tikzpicture}
+ \par\small\bi{上の五枚と下の三枚。各三角形に三辺。}{Five upper and three lower triangles, each with three sides.}
+ \end{column}
+ \begin{column}{.46\textwidth}
+ \bi{位数 $3$ の置換は各三角形の辺を巡回し、位数 $2$ の置換は辺を対にする。}
+    {An order-three permutation cycles the sides of each triangle. An involution pairs the sides.}
+ \medskip\par
+ \bi{双対グラフでは、幅 $1$ の五つのループを外すと、八頂点七辺の木が残る。}
+    {Removing the five width-one loops from the dual graph leaves a tree with eight vertices and seven edges.}
+ \par\centering
+ \begin{tikzpicture}[scale=.73]
+  \draw[ink,thick] (-2,.5)--(-1.1,0)--(-2,-.5) (-1.1,0)--(1.1,0) (2,.5)--(1.1,0)--(2,-.5) (0,0)--(0,-.95);
+  \foreach \x in {-1.1,0,1.1}\fill[sea] (\x,0) circle (3pt);
+  \foreach \x/\y in {-2/.5,-2/-.5,2/.5,2/-.5,0/-.95}\fill[terra] (\x,\y) circle (3pt);
+ \end{tikzpicture}
+ \end{column}
+ \end{columns}
+ \aside{\bi{葉が五つなので内部三頂点は一本道をなす。巡回順を保って二つの置換を同時に同定できる。}
+            {The three internal vertices form a path. The cyclic orders then identify both permutations at once.}}
+ \talknote{一枚は三角形の辺を一つ指定したもの。ループを除くと葉が五つで、中央には葉が一つ、左右には二つずつ付く。これでモジュラー群の二生成元に対するシートの置換が同時共役になる。上端はすべて無限遠へ向かう。}{主稿 §4、Decagon/Dessin.lean と Rigidity.lean。}
+\end{frame}
+
+\begin{frame}{\bi{六つの放物変換と一つの関係式}{Six parabolic maps and one relation}}
+ \bi{赤い五頂点と $\infty$ を原始列 $v_i=(p_i,q_i)^{\mathsf t}$ で表す。}
+    {Represent the five red vertices and $\infty$ by primitive columns $v_i=(p_i,q_i)^{\mathsf t}$.}
+ \[
+  \begin{pmatrix}p_1&\cdots&p_6\\q_1&\cdots&q_6\end{pmatrix}
+   =\begin{pmatrix}-2&-1&1&3&3&1\\1&2&2&2&1&0\end{pmatrix},
+   \quad (n_i)=(1,1,1,1,1,19).
+ \]
+ \[
+  \focal{M_i u=u+n_i\det(v_i,u)\,v_i},\qquad M_i\in\SL_2(\Z).
+ \]
+ \[
+  M_1\cdots M_5=\begin{pmatrix}1&-19\\0&1\end{pmatrix},\quad
+  M_6=\begin{pmatrix}1&19\\0&1\end{pmatrix},
+   \qquad \hot{M_1\cdots M_6=I}.
+ \]
+ \aside{\bi{この標識で $x$ は $\HH/\Gamma\simeq\C\setminus\{D=0\}$ を与える。}
+            {In this marking $x$ identifies $\HH/\Gamma$ with $\C\setminus\{D=0\}$.}
+         \quad $\Gamma=\langle M_1,\ldots,M_6\rangle$.}
+ \talknote{各 $M_i$ は $v_i$ を第一列にもつ整数基底で上三角の平行移動になる。前五つは隣り合う辺を貼る。積は右から先に作用させる。シートの安定化群は射影的にこの群で尽くされ、$x$ は局所同型である。}{主稿 §§2, 4--6、Bridge/Frames.lean、Marking.lean。}
+\end{frame}
+
+\section{\bi{原始関数と周期比}{Primitives and periods}}
+\begin{frame}{\bi{六つの尖点で一次の零をもつ平方根}{A square root with a simple zero at every cusp}}
+ \bi{$T=1/x$ とし、$T$ 座標で除いた六点を $a_1,\ldots,a_6$ とする。}
+    {Write $T=1/x$ and let $a_1,\ldots,a_6$ be the missing values in the $T$-coordinate.}
+ \[
+    \focal{f(t)^2=\frac{T'(t)^3}{\prod_{i=1}^{6}(T(t)-a_i)}} .
+ \]
+ \bi{$T$ の単純極では分子も分母も位数 $-6$。$\HH$ 上で零点のない正則な平方根を取れる。}
+    {At a simple pole of $T$, both orders are $-6$. Thus we can choose a nowhere zero holomorphic square root on $\HH$.}
+ \medskip\par
+ \bi{尖点座標で $T(Gt)=\phi(Q)$、$\phi'(0)\ne0$ と書く。$J_G=ct+d$ とすると}
+    {In a cusp frame $G$, write $T(Gt)=\phi(Q)$ with $\phi'(0)\ne0$. For $J_G=ct+d$,}
+ \[
+   \operatorname{ord}_Q (f(Gt)/J_G^3)^2=3-1=2,
+   \qquad \hot{f(Gt)/J_G^3=Q\,h(Q)},\quad h(0)\ne0 .
+ \]
+ \talknote{各 $G$ は第一列が $v_i$、下段が $(c,d)$ の行列。正則単元の平方根を円板上で取り、符号を一点で合わせる。右辺の周期が幅に等しいので、各 $M_i$ に対して重さ三の変換則が符号込みで従う。}{主稿 §§2, 5、Bridge/FourierRoot.lean。}
+\end{frame}
+
+\begin{frame}{\bi{二度積分すると何が分かるか}{Why integrate twice?}}
+ \bi{最初にベクトル $F$ を積分し、次にその行列式から $H$ を作る。}
+    {First construct the vector $F$. Then integrate the determinant to obtain $H$.}
+ \[
+  F=\binom{X}{Y},\quad F'=f(t)\binom{t}{1},\qquad
+  \hot{H'=\det(F,F')=(X-tY)f.}
+ \]
+ \bi{各尖点で $F$ の極限を $(a,b)^{\mathsf t}$ とし、$k_i=q_i a-p_i b$ とおく。}
+    {At cusp $i$, let $(a,b)^{\mathsf t}$ be the limit of $F$ and set $k_i=q_i a-p_i b$.}
+ \[
+  \begin{pmatrix}F\\H\end{pmatrix}\!(M_it)
+    =\begin{pmatrix}F\\H\end{pmatrix}\!(t)
+      +\begin{pmatrix}v_i\\k_i\end{pmatrix}
+        \underbrace{n_i\big(\det(v_i,F(t))+k_i\big)}_{\Delta_i(t)} .
+ \]
+ \aside{\bi{両辺の微分が一致し、尖点での共通極限が積分定数を決める。$H$ の補正には $+n_i k_i^2$ が現れる。}
+            {Derivatives agree, and a common cusp limit fixes the constants. The correction to $H$ contains $+n_i k_i^2$.}}
+ \talknote{虚軸を上がる列とその一周後を比べる。尖点での一次消滅により、一次式と指数減衰の積は零へ行く。$H$ 自身はトーラスの座標に使わない。周期比を拘束するもう一つの方程式を取り出すために導入する。}{主稿 §2 の放物変換の補題および §5。}
+\end{frame}
+
+\begin{frame}{\bi{六回の変換を合成すると判別式は $-19$ になる}{The sixfold product forces discriminant $-19$}}
+ \bi{$\det(v_1,v_6)=-1$ なので積分定数を変えて $k_1=k_6=0$ にできる。}
+    {Since $\det(v_1,v_6)=-1$, adjust the integration constants so that $k_1=k_6=0$.}
+ \medskip\par
+ \key{\bi{$F$ が元に戻る条件}{Returning to the same $F$}}\quad
+ \bi{二つの線形方程式を解くと}{Solving two linear equations gives}
+ \[
+    (k_i)=(0,A,2A+3B,A+7B,4B,0).
+ \]
+ \key{\bi{$H$ が元に戻る条件}{Returning to the same $H$}}\quad
+ $-2(A^2-AB+5B^2)=0$.
+ \medskip
+ \[
+   B\ne0\quad\Longrightarrow\quad
+   \focal{\tau=-A/B,\qquad \tau^2+\tau+5=0},\qquad
+   \tau=\frac{-1\pm i\sqrt{19}}2 .
+ \]
+ \aside{\bi{残るのは、六つの $k_i$ が同時に消えないこと。}
+            {It remains to exclude simultaneous vanishing of the six $k_i$.}}
+ \talknote{右から順に六変換を施す。積が恒等なので原始関数も出発点での値に戻る。係数は複素数。二次式だけでは原点を除けない。$B=0$ なら $A=0$ となる。}{主稿 §2、S3xS3/Decagon/Period.lean。線形方程式は補足に記載。}
+\end{frame}
+
+\begin{frame}{\bi{最大値原理が零解を排除する}{The maximum principle rules out the zero solution}}
+ \bi{全ての $k_i$ が零と仮定し、$L(t)=X(t)-tY(t)$ とおく。}
+    {Suppose every $k_i$ vanishes and put $L(t)=X(t)-tY(t)$.}
+ \[
+    L(\gamma t)=\frac{L(t)}{ct+d},\qquad
+    f(\gamma t)=(ct+d)^3 f(t) \quad(\gamma\in\Gamma).
+ \]
+ \bi{従って $L^3 f$ は不変である。各尖点で $J_G L(Gt)$ は有界で、}
+    {Then $L^3 f$ is invariant. At every cusp, $J_G L(Gt)$ stays bounded and}
+ \[
+    (L^3 f)(Gt)=\big(J_G L(Gt)\big)^3\,Q h(Q)\longrightarrow 0.
+ \]
+ \bi{コンパクト化した底で最大値原理を使うと $L^3 f=0$。ところが}
+    {On the compactified base, the maximum principle gives $L^3 f=0$. But}
+ \[
+    L=0\quad\Longrightarrow\quad L'=-Y=0
+        \quad\Longrightarrow\quad f=Y'=0\quad\hot{\bot}.
+ \]
+ \talknote{有界性の理由は $J_G L(Gt)=k_i t+\text{定数}+O(Q)$ という展開。Lean では24枚の基本領域を一定の高さで切って最大値を取る。この時点で初めて $B$ で割ってよい。}{主稿 §5、Six.nontrivial。}
+\end{frame}
+
+\begin{frame}{\bi{Lean の \texttt{ring} はどこまで証明するか}{What does Lean's \texttt{ring} prove here?}}
+ \bi{任意の可換環 $R$ 上で、第三成分のずれを展開する。}
+    {Over any commutative ring $R$, expand the displacement in the third coordinate.}
+ \par\bigskip
+ {\fontsize{9.5}{13}\selectfont\ttfamily
+  \textcolor{sea}{theorem} central\_polynomial (a b : R) :\\
+  \hspace*{1em}central a (2*a + 3*b) (a + 7*b) (4*b)\\
+  \hspace*{2em}= -2 * (a\textasciicircum 2 - a*b + 5*b\textasciicircum 2) := \textcolor{sea}{by}\\
+  \hspace*{1em}unfold central\\
+  \hspace*{1em}\textcolor{terra}{ring}\par}
+ \bigskip
+ \bi{\key{この恒等式}と、ずれが零になる\key{六周回の関係式}を合わせる。\\
+     $B\ne0$ を与える最大値原理には、別の証明が必要になる。}
+    {\key{This identity} computes the displacement. The \key{sixfold relation} makes it zero. A separate analytic argument gives $B\ne0$.}
+ \aside{\src{S3xS3/Decagon/Period.lean}{S3xS3/Decagon/Period.lean}}
+ \talknote{central は正規化した四つの係数からなる二次式を表す。定義を開いて ring を適用する。ここは手でも計算できるが、この等式が幾何のどこで使われるかが重要。}{Period.lean の central\_polynomial。改行だけを変更。}
+\end{frame}
+
+\section{\bi{トーラス族と充填}{The torus family and its compactification}}
+\begin{frame}{\bi{一方の楕円曲線は動き、もう一方は固定される}{One elliptic curve varies, the other stays fixed}}
+ \bi{$\sigma(t)=-\big(X(t)-tY(t)\big)/B$ とおき、$\C^2$ の座標を $(z,w)$ とする。}
+    {Set $\sigma(t)=-\big(X(t)-tY(t)\big)/B$ and use coordinates $(z,w)$ on $\C^2$.}
+ \[
+   \Lambda_t=\underbrace{\Z(0,1)+\Z(0,-t)}_{\textcolor{sea}{\bi{\text{$E_t$ の周期}}{\text{periods of $E_t$}}}}
+   +\underbrace{\Z(1,0)+\Z(\tau,\hot{\sigma(t)})}_{\textcolor{terra}{\bi{\text{商の周期の持ち上げ}}{\text{lifts of periods of the quotient}}}} .
+ \]
+ \[
+   0\longrightarrow \focal{E_t}
+    \xrightarrow{\ w\mapsto(0,w)\ } A_t=\C^2/\Lambda_t
+    \xrightarrow{\ (z,w)\mapsto z\ }\hot{E_\tau}
+    \longrightarrow 0 .
+ \]
+ \bi{$E_\lambda=\C/(\Z+\lambda\Z)$。$t,\tau$ がともに非実なので、まず $z$ 成分、次に $w$ 成分を見れば、四つの周期は実一次独立。}
+    {Here $E_\lambda=\C/(\Z+\lambda\Z)$. Since $t,\tau\notin\R$, reading the $z$- and then the $w$-coordinate proves real linear independence of the four periods.}
+ \talknote{最後の周期の第二成分が拡大を記録する。固定されたトーラスに対する族の自明化は実の範囲でだけ使う。複素トーラスが直積になるとは言っていない。}{主稿 §§3, 6、Decagon/Torus.lean、Family.lean。}
+\end{frame}
+
+\begin{frame}{\bi{周回は格子を保ち、三形式も保つ}{Monodromy preserves the lattice and the volume form}}
+ \bi{$k_i=r_iA+s_iB$ と書く。$L=\Z^4$ の初めの二成分に $v_i$ を入れると、}
+    {Write $k_i=r_iA+s_iB$ and extend $v_i$ by two zeros in $L=\Z^4$. Then}
+ \[
+     B_i=I+n_i v_i d_i,\qquad d_i=(-q_i,p_i,r_i,s_i),\qquad B_1\cdots B_6=I .
+ \]
+ \bi{この整数行列を誘導する座標変換は三角形である。$j_\gamma=ct+d$ とおくと}
+    {The coordinate change inducing this integral action is triangular. With $j_\gamma=ct+d$,}
+ \[
+ (t,z,w)\longmapsto(\gamma t,z,\, w/j_\gamma+\ell_\gamma(t)z),
+ \qquad \det D=j_\gamma^{-2}\cdot1\cdot j_\gamma^{-1}.
+ \]
+ \bi{重さ三の変換則がヤコビアンを打ち消す。}
+    {The weight-three factor of $f$ cancels this Jacobian.}
+ \[
+      \focal{\eta=f(t)\,\dd t\wedge\dd z\wedge\dd w}
+ \]
+ \talknote{原始関数の変換則の定数項を $A,B$ の整数線形結合に分ける。この係数は合成についてコサイクル条件を満たす。格子平行移動の行列式も1なので、三形式は両方の商を通る。底の被覆を局所的に持ち上げると実トーラス束であり射影は固有。}{主稿 §6。補足の格子の計算も参照。}
+\end{frame}
+
+\begin{frame}{\bi{尖点で三形式の零と極が相殺する}{The zero cancels a pole at the cusp}}
+ \bi{尖点の枠 $G$ で $W=J_G w-r_i t z$ と取り直す。$Q=e^{2\pi i t/n_i}$ とおくと}
+    {In the cusp frame $G$, change to $W=J_G w-r_i t z$ and put $Q=e^{2\pi i t/n_i}$.}
+ \[
+  \Lambda_{\rm loc}=\langle (0,1),(0,-t),(1,0),(\tau,V_i(Q))\rangle_{\Z}.
+ \]
+ \bi{$V_i$ は $Q=0$ で正則。$\kappa=2\pi i$ と書けば}
+    {The function $V_i$ extends holomorphically over $0$. Write $\kappa=2\pi i$.}
+ \[
+ \begin{aligned}
+ \eta&=\hot{Q}h(Q)\,\frac{n_i}{\kappa}\frac{\dd Q}{\hot{Q}}
+           \wedge\dd z\wedge\dd W\\[2pt]
+     &=\focal{u(Q)\,\dd Q\wedge\dd z\wedge\dd W},\qquad u(0)\ne0 .
+ \end{aligned}
+ \]
+ \aside{\bi{残る問題は、多価な周期 $(0,-t)$ をもつ商をどう埋めるか。}
+            {We still need to fill the quotient with its multivalued period $(0,-t)$.}}
+ \talknote{$t$ はここでは尖点の局所的な上半平面座標、$w$ は $Gt$ 上の元の座標。$W$ は周回で不変になるように選んである。最後の周期に残る $t$ の項は第二周期の整数倍。}{主稿 §6 の尖点の局所基底、Six.at\_cusp。}
+\end{frame}
+
+\begin{frame}{\bi{幅 $1$ では節点を一つ入れる}{A nodal chart at width one}}
+ \begin{columns}[onlytextwidth,c]
+ \begin{column}{.41\textwidth}
+ \centering
+ \begin{tikzpicture}[scale=1.08,>=Stealth]
+  \draw[slate,->](-2.05,0)--(2.18,0) node[right]{$x_0$};
+  \draw[slate,->](0,-1.72)--(0,1.93) node[above]{$x_1$};
+  \draw[sea,line width=1.45pt](-1.95,0)--(1.95,0) (0,-1.62)--(0,1.67);
+  \foreach \s in {1,-1}{
+    \draw[terra,line width=1.1pt,domain=.25:1.83,samples=50] plot ({\s*\x},{\s*.37/\x});
+  }
+  \node[terra] at (1.18,.94) {$Q>0$};
+  \node[sea] at (-1,.36) {$Q=0$};
+  \fill[ink] (0,0) circle(1.8pt);
+ \end{tikzpicture}
+ \par{\small\color{slate}\bi{実切片。$z$ は固定。}{Real slice at fixed $z$.}}
+ \end{column}
+ \begin{column}{.56\textwidth}
+ \bi{$x_0=e^{\kappa W}$ とおくと、$W\mapsto W+t$ で $x_0\mapsto Qx_0$。}
+    {Put $x_0=e^{\kappa W}$. Then $W\mapsto W+t$ sends $x_0$ to $Qx_0$.}
+ \[
+     \focal{x_0x_1=Q}
+ \]
+ \bi{全空間の座標は $(x_0,x_1,z)$。}
+    {The total space has coordinates $(x_0,x_1,z)$.}
+ \[
+  \dd Q\wedge\dd z\wedge\frac{\dd x_0}{x_0}
+    =\dd x_0\wedge\dd x_1\wedge\dd z .
+ \]
+ \bi{節点上でも体積係数は $u(Q)/\kappa$ で消えない。}
+    {The coefficient $u(Q)/\kappa$ stays nonzero along the node.}
+ \end{column}
+ \end{columns}
+ \talknote{特異なのは射影のファイバーであって全空間ではない。局所座標で $Q$ は二変数の積であり、$x_0$ の対数微分で一見生じる極は外積で消える。五つの端すべてでこの操作を行う。}{主稿 §7.1、Decagon/Jacobian.lean。}
+\end{frame}
+
+\begin{frame}{\bi{幅 $19$ では二つの座標系を使う}{Two charts at width nineteen}}
+ \bi{$E(a)=e^{2\pi i a}$、$Q=E(t/19)$。整数 $j$ を選び、ここでは $X,Y$ を乗法座標とする。}
+    {Let $E(a)=e^{2\pi i a}$ and $Q=E(t/19)$. Choose an integer $j$. Here $X,Y$ denote multiplicative coordinates.}
+ \[
+     Y=E\big((W-jz)/19\big),\qquad X=E(z)\,Y .
+ \]
+ \bi{両方で $Q=x_0x_1$、$x_2\ne0$。体積係数は次のようになる。}
+    {In both charts $Q=x_0x_1$ and $x_2\ne0$. The volume coefficients are}
+ \begin{center}\renewcommand{\arraystretch}{1.45}
+ \begin{tabular}{@{}lcc@{}}
+ & $(X,Y)$ & $\eta/(\dd x_0\wedge\dd x_1\wedge\dd x_2)$\\
+ \midrule
+ \bi{第一座標系}{First chart} & $(x_0,x_2)$ & $-19u(Q)/(\kappa^2 x_2)$\\
+ \bi{第二座標系}{Second chart} & $\hot{(Qx_2,x_0)}$ & $+19u(Q)/(\kappa^2 x_2)$
+ \end{tabular}\end{center}
+ \aside{\bi{第二座標系で $x_0=x_2=1$ と取ると、$(X,Y)=(Q,1)$ が原点まで延びる。}
+            {Setting $x_0=x_2=1$ in the second chart extends $(X,Y)=(Q,1)$ over $Q=0$.}}
+ \talknote{ここだけ $X,Y$ は乗法座標。整数 $j$ は $0<j-\im V(0)/\im\tau<19$ を満たすように選ぶ。前の節点と同じ型の座標で体積係数を書ける。二つ目の横断円板が後で決定的になる。}{主稿 §7.2、Wide.residual。}
+\end{frame}
+
+\begin{frame}{\bi{もう一点で貼り替える理由}{Why change the gluing at one more point?}}
+ \bi{零切断が $\PP^1$ 全体に延びれば、射影 $\pi$ に対して}
+    {If the zero section extended to a section $s$ over all of $\PP^1$, then}
+ \[
+     \pi_*s_*=\mathrm{id}_{H_2(\PP^1;\Z)}
+        \quad\Longrightarrow\quad \hot{H_2(M;\Z)\ne0}.
+ \]
+ \bi{そこで平滑な値 $x=0$ の近くで $Q=x$ とし、穿孔円板上の貼り合わせを変える。}
+    {Near the regular value $x=0$, set $Q=x$ and change the gluing on the punctured disc by}
+ \[
+    \focal{(z,w)\longmapsto(z,w)+\frac{\log Q}{2\pi i}\,(\tau,V(Q)).}
+ \]
+ \bi{一周すると格子の一周期だけずれる。底に依存する平行移動なので三形式は保たれ、中心のファイバーも滑らかである。}
+    {One turn adds a lattice period. Translation depending on the base preserves the three-form, and the central fibre is smooth.}
+ \talknote{この近傍では $V=\sigma\circ\psi$ であり、$\psi$ は $x$ の正則な局所逆。対数の異なる枝は商上の同じ写像を与える。零切断を壊す理由と、後で最後の周期を消す理由は同じ操作で説明できる。}{主稿 §7.3、Bridge/Translation.lean。}
+\end{frame}
+
+\begin{frame}{\bi{貼り合わせの閉包とコンパクト性}{Closing the gluing relation}}
+ \bi{穿孔部で同じ点を表す二点の組をとり、各座標領域の積で閉包をとる。}
+    {Take the closure, in each pair of chart domains, of the relation of representing the same point away from the centres.}
+ \par\medskip
+ \key{\bi{Hausdorff 性}{Hausdorff property}}\par
+ \bi{極限での同一視が正則な座標変換の芽で実現できれば、芽の合成で推移律が従う。商写像は開で、閉じた関係は商の閉じた対角線を与える。}
+    {Holomorphic transition germs realize the limiting identifications. Composing germs gives transitivity. The quotient map is open, so the closed relation gives a closed diagonal.}
+ \par\medskip
+ \key{\bi{コンパクト性}{Compactness}}\par
+ \bi{各端で代表点をコンパクト集合内に取る。残りは固有な族のコンパクトな底の上にある。この有限和が稠密な通常部分を含むので全体を覆う。}
+    {Bound representatives in compact sets near the seven values. Properness covers the rest over a compact base. This finite union contains the dense open part, hence all of $M$.}
+ \talknote{局所単射性も別に必要。幅1ならば二つの乗法座標を結ぶ $Q$ の冪は極限で $-1,0,1$ に限られる。幅19の評価は補足を参照。三形式の変換則は稠密部分から連続性で延びる。以上で正則体積形式をもつコンパクトな複素三次元多様体ができた。}{主稿 §7 の貼り合わせの補題と各端の評価、Patch.lean、Gluing.lean。}
+\end{frame}
+
+\section{\bi{整数係数の位相}{Integral topology}}
+\begin{frame}{\bi{四つの周期はどこで消えるか}{Where do the four periods disappear?}}
+ \bi{$L=\Z^2\oplus\Z e_1\oplus\Z e_2$ と書く。$e_1,e_2$ は $1,\tau$ の持ち上げ。}
+    {Write $L=\Z^2\oplus\Z e_1\oplus\Z e_2$, where $e_1,e_2$ lift $1,\tau$.}
+ \par\medskip
+ \begin{center}\renewcommand{\arraystretch}{1.55}
+ \begin{tabular}{@{}lll@{}}
+ \bi{場所}{Location} & \bi{収縮するループの表示}{Loop that contracts} & \bi{消える周期}{Period killed}\\
+ \midrule
+ \bi{幅 $1$ の五点}{Five narrow cusps} & $(x_0,x_1)=(E(s),Q/E(s))$ & $v_1,\ldots,v_5$\\
+ \bi{幅 $19$ の第二座標系}{Second wide chart} & $(X,Y)=(Q,1)$ & $\hot{e_1+jv_6}$\\
+ \bi{平滑な値 $x=0$}{Regular value $x=0$} & $(z,w)=(\tau,V(Q))\,u$ & $\hot{e_2}$
+ \end{tabular}
+ \end{center}
+ \bi{下二行では $Q=E(u)$、$u$ を $1$ だけ動かす。第二行は $(z,W)=(u,ju)$。}
+    {In the last two rows $Q=E(u)$ and $u$ increases by one. In the second row $(z,W)=(u,ju)$.}
+ \aside{\bi{$v_1,\ldots,v_5$ は $\Z^2$ を生成するので、$v_6$ も既に消えている。}
+            {The first five $v_i$ generate $\Z^2$, so $v_6$ has already disappeared.}}
+ \talknote{第一行は $Q$ を固定して $s$ を0から1まで動かし、節点座標の最初の二成分を同時に縮める。第二行は $t=19u$ の一周。第三行は平滑な円板の零切断を元の座標で表示した。これらのずれを普遍被覆で読む。}{主稿 §8、ThinCycles.lean、WideCycle.lean、SimplyConnected.lean。}
+\end{frame}
+
+\begin{frame}{\bi{普遍被覆に切断を作る}{A section of the universal cover}}
+ \bi{$p:\widetilde M\to M$ を普遍被覆とする。貼り替えた一点を除く底は $T$ 平面で、六つの尖点を越えて零切断が延びる。}
+    {Let $p:\widetilde M\to M$ be the universal cover. Away from the modified regular value the base is the $T$-plane. The zero section extends across all six cusps.}
+ \[
+    \begin{array}{ccc}
+         & & \widetilde M\\[-2pt]
+         & \nearrow^{\widetilde F} & \downarrow p\\[-2pt]
+       \{t\in\HH:x(t)\ne0\}\times\C^2 &\xrightarrow{\quad F\quad}& M
+    \end{array}
+ \]
+ \bi{零切断の持ち上げからファイバー方向に $\widetilde F$ を延ばす。持ち上げの一意性と四周期の計算により、標識変更と格子移動で値が変わらない。}
+    {Lift the zero section and extend radially along the fibres. Uniqueness of lifts and the period calculation make $\widetilde F$ invariant under marking changes and lattice translations.}
+ \aside{\bi{通常部分に降りた切断は各充填座標で延びる。連結な被覆に切断があるので $\pi_1(M)=0$。}
+            {The resulting section extends over every chart. A connected cover with a section is trivial, so $\pi_1(M)=0$.}}
+ \talknote{周期で動かす前と後は同じ写像の二つの持ち上げ。定義域が連結なので一点で一致すればよい。充填座標では動径ホモトピーを持ち上げ、重なりでは稠密な通常部分での一致を使う。}{主稿 §8、Six.simply。}
+\end{frame}
+
+\begin{frame}{\bi{捩れも検出する二次コサイクル}{A two-cocycle that detects torsion}}
+ \bi{整数特異鎖を使い、三角形そのものを係数にする。}
+    {Use integral singular chains and let each triangle represent its own value.}
+ \[
+   \focal{G=C_2(M;\Z)/\partial C_3(M;\Z)},\qquad
+   \Omega(\sigma)=[\sigma]\in G .
+ \]
+ \bi{\key{一つの}辺関数 $b$ が、十分小さい全ての三角形で次を満たせばよい。}
+    {It suffices to find \key{one} function $b$ on edges such that on every sufficiently small triangle}
+ \[
+     b(\sigma_{12})-b(\sigma_{02})+b(\sigma_{01})=[\sigma].
+ \]
+ \bi{実際、小さい二サイクル $z$ なら}
+    {Indeed, on any small two-cycle $z$,}
+ \[
+    \hot{[z]=b(\partial z)=0\ \text{ in }G}
+     \quad\Longrightarrow\quad H_2(M;\Z)=0 .
+ \]
+ \aside{\bi{小さい鎖の包含はホモロジー同型を誘導する。}{Subdivision lets small chains compute the full homology.}}
+ \talknote{ここでの量化の順序が重要。各点ごとに別々の解を取るだけでは常にできてしまう。一つの $b$ があれば任意の小さい二サイクルが実際に整数三鎖の境界になる。辺関数には連続性を課さない。}{主稿 §9.1、SmallTriangles.lean と UniversalTwo.lean。}
+\end{frame}
+
+\begin{frame}{\bi{辺関数を貼るときの二つの障害}{Two obstructions to gluing the edge function}}
+ \key{\bi{周期の持ち上げが可換か}{Do the lifted periods commute?}}\par
+ \bi{交換子は $B_i$ 不変な交代形式 $L\times L\to G$ を与える。最初の三つの関係から、残り得るのは $e_1\wedge e_2$ の値だけ。}
+    {Commutators give a $B_i$-invariant alternating form $L\times L\to G$. The first three relations leave only its value on $e_1\wedge e_2$.}
+ \[
+    \hot{[e_1+jv_6,e_2]=0}\quad
+       \bi{\text{（幅 $19$ の二円板を比較）}}{\text{(compare the two width-nineteen discs)}}
+ \]
+ \key{\bi{全ての横断円板で一致するか}{Can the solution agree on every transverse disc?}}\par
+ \bi{整数行列の分裂で標識変更のずれを除く。零切断上の六円板に加え、残る二円板でのずれを $e_1,e_2$ に沿って独立に補正する。}
+    {An integral splitting removes the error under changes of marking. Beyond the six zero-section discs, adjust the two remaining discrepancies independently along $e_1,e_2$.}
+ \aside{\bi{節点の二つの軸で増分が消え、八円板に共通の解が全体に延びる。}
+            {The increments on both axes vanish. The solution on the eight discs extends to all small edges.}}
+ \talknote{標識付き被覆では零切断の解からホモトピーで始める。周期移動で解の差を頂点関数の差として表すと、その交換子は定数。これが消えたあとにも標識変更との整合性、円板上の局所解との比較が残る。最終的に節点内で対数を使い二軸の両方を見てから、頂点補正で局所解を貼り合わせる。}{主稿 §§9.2--9.4、Six.compatible\_edge と Six.hTwo。整数計算は補足。}
+\end{frame}
+
+\begin{frame}{\bi{各層に周期方向が残るので Euler 数は零}{A periodic direction gives Euler number zero}}
+ \begin{columns}[onlytextwidth,c]
+ \begin{column}{.43\textwidth}
+ \centering
+ \begin{tikzpicture}[scale=.925]
+   \draw[slate!45,line width=1.1pt] (0,0) circle(1.3);
+   \draw[sea,line width=3pt] (-22.5:1.43) arc (-22.5:202.5:1.43);
+   \draw[terra,line width=3pt] (157.5:1.17) arc (157.5:382.5:1.17);
+   \foreach \a in {0,180}{
+   \draw[ink,line width=1.8pt] (\a-22.5:1.3) arc[start angle=\a-22.5,end angle=\a+22.5,radius=1.3];}
+   \node[sea,above] at (0,1.54) {$U$};
+   \node[terra,below] at (0,-1.3) {$V$};
+   \node at (0,0) {$U\cap V$};
+   \draw[->] (.69,0)--(1.18,0);
+   \draw[->] (-.69,0)--(-1.18,0);
+ \end{tikzpicture}
+ \par$\chi=c+c-2c=0$
+ \end{column}
+ \begin{column}{.54\textwidth}
+ \bi{通常部分は実四次元トーラス束。特異ファイバーの滑らかな層と二重軌跡にも、階数 $3$ と $2$ の周期格子がある。}
+    {The open part is a real four-torus bundle. The smooth strata and double loci of the singular fibres have period lattices of ranks $3$ and $2$.}
+ \medskip\par
+ \bi{一つの円周を二つの弧で覆う。交わりは二つの弧。各層の開近傍で Mayer--Vietoris を使う。}
+    {Cover one circle by two arcs. Their intersection has two components. Apply Mayer--Vietoris to open neighbourhoods of the strata.}
+ \end{column}
+ \end{columns}
+ \medskip
+ \[
+   \chi(M)=2-\operatorname{rk} H_3(M;\Z)=0,\qquad
+      \focal{H_3(M;\Z)\simeq\Z^2}.
+ \]
+ \talknote{非コンパクトな層の Euler 数を形式的に足す危険を避け、既に得た開集合に層の一部分ずつを足し、開被覆で計算する。前の開集合の Euler 数は零。有限生成性も同時に示す。単連結性と $H_2=0$、整数 Poincaré 双対性、普遍係数定理から $H_3$ は自由になる。}{主稿 §§9--10、PeriodCuts.lean と ModelEuler.lean。}
+\end{frame}
+
+\section{\bi{標準の滑らかな積}{The standard smooth product}}
+\begin{frame}{\bi{一つの原始類に沿って手術する}{Surgery on a primitive class}}
+ \bi{$M$ は $2$ 連結なので Hurewicz 同型 $\pi_3(M)\simeq H_3(M;\Z)$ がある。基底の一元を滑らかな埋め込み $S^3\hookrightarrow M$ で表し、法枠を取る。}
+    {Since $M$ is $2$-connected, $\pi_3(M)\simeq H_3(M;\Z)$ by Hurewicz. Represent a basis element by a smooth embedding $S^3\hookrightarrow M$ and frame its normal bundle.}
+ \par\bigskip
+ \begin{center}
+ \begin{tikzpicture}[>=Stealth]
+   \node at (-3.8,1) {$M$};
+   \node at (3.8,1) {$Y$};
+   \node[sea] at (-3.8,0) {\Large $S^3\times D^3$};
+   \node[terra] at (3.8,0) {\Large $D^4\times S^2$};
+   \draw[->,thick] (-2.15,0)--node[above]{\small\bi{共通の境界}{common boundary}}node[below]{$S^3\times S^2$} (2.15,0);
+   \node at (-3.8,-1) {\small $\bi{\text{芯}}{\text{core}}\quad S^3\times\{0\}$};
+   \node at (3.8,-1) {\small $\bi{\text{ベルト球面}}{\text{belt sphere}}\quad\{0\}\times S^2$};
+ \end{tikzpicture}
+ \end{center}
+ \aside{\bi{単連結性は保たれる。手術の前後で対の完全列を比べる。}
+            {The surgery preserves simple connectivity. Compare the two exact sequences of pairs.}}
+ \talknote{Hurewicz が直ちに与えるのは連続写像まで。中間次元での埋め込みには上流の球面代表の定理を使う。法束は球面上の階数三の束で、滑らかな正規直交枠を取る。手術を行うのは実多様体としてであり、$Y$ に複素構造を要求しない。}{主稿 §§10--11、MiddleSphere.lean、FramedTube.lean、PrimitiveFace.lean。}
+\end{frame}
+
+\begin{frame}{\bi{手術後は整数ホモロジー六次元球面になる}{The result is an integral homology six-sphere}}
+ \bi{手術のトレースを $W$ とする。旧境界側で $H_2(W)=0$ かつ}
+    {Let $W$ be the trace. The old boundary gives $H_2(W)=0$ and}
+ \[
+  0\longrightarrow H_4(W)\longrightarrow \Z
+       \xrightarrow{\,1\mapsto(1,0)\,}\Z^2\longrightarrow H_3(W)\longrightarrow0 .
+ \]
+ \bi{新境界側で $H_4(Y)=0$ かつ}
+    {The new boundary gives $H_4(Y)=0$ and}
+ \[
+   0\longrightarrow H_3(Y)\longrightarrow
+   \underbrace{H_3(W)}_{\Z}\xrightarrow{\ p\ }\Z
+   \longrightarrow H_2(Y)\longrightarrow0 .
+ \]
+ \bi{$p=0$ なら $H_2(Y)=\Z$ となり双対性に矛盾。従って $H_3(Y)=0$。}
+    {If $p=0$ then $H_2(Y)=\Z$, contradicting duality. Hence $H_3(Y)=0$.}
+ \[
+    \focal{H_2(Y)\simeq H^4(Y)=0}
+       \quad\bi{\text{（普遍係数定理）}}{\text{by the universal coefficient theorem.}}
+ \]
+ \talknote{$H_4(Y)=0$ だけでは $H_2(Y)$ の捩れを排除できない。まず $p$ の単射性で $H_3(Y)$ を消す。すると普遍係数定理の Ext 項も Hom 項も消え、$H^4(Y)=0$ を得る。Lean ではこの段階で特異鎖の分裂を明示する。}{主稿 §11、HandlePair.lean、SurgeryDual.lean。}
+\end{frame}
+
+\begin{frame}{\bi{ベルト球面の法枠まで揃えて逆手術する}{Reverse surgery needs the framing}}
+ \bi{単連結な整数ホモロジー六次元球面の判定定理を使う。}
+    {Apply smooth recognition for simply connected integral homology six-spheres.}
+ \[
+   Y\diff S^6
+   \qquad \src{Bridge/Final.lean}{\text{\small\code{SmoothSixSphere.nonempty_diffeomorph}}}
+ \]
+ \bi{ベルト球面 $S^2\subset S^6$ を標準の埋め込みに同位で移す。法方向の微分が与える写像は}
+    {Isotope the belt $S^2\subset S^6$ to the standard embedding. The normal derivative gives a map}
+ \[
+   A:S^2\to\mathrm{GL}_4(\R),\qquad \pi_2(\mathrm{GL}_4(\R))=0 .
+ \]
+ \bi{よって管状座標の芽も揃う。標準の補空間 $S^3\times\R^3$ を芯まで延ばすと}
+    {This lets us match the tubular germs. Extending $S^3\times\R^3$ over the core gives}
+ \[
+    \focal{M\diff S^3\times S^3}.
+ \]
+ \talknote{球面判定には $h$ コボルディズムと六次元にエキゾチック球面がないことが入る。さらに、ベルト球面を揃えただけでは貼り戻しは決まらない。法微分を定数に変形し、管状座標の芽を揃えて立体射影を使う。上流から利用するのは滑らかな球面の判定などである。}{主稿 §§12--13、上流 Sphere.Recognition、Bridge/InverseSurgery.lean。}
+\end{frame}
+
+\section{\bi{Lean での定理の確認}{The theorem in Lean}}
+\begin{frame}{\bi{Lean の命題は何を要求しているか}{What exactly does the Lean statement require?}}
+ \key{\code{SmoothlyCompatible}}\par
+ \bi{台は二つの単位球面の積 $P$ に固定する。複素チャートを実座標と見たとき、標準積との間の恒等写像が両方向に滑らかである。}
+    {Fix the underlying product $P$ of two unit spheres. The identity between the real atlas underlying the complex charts and the standard product must be smooth both ways.}
+ \bigskip\par
+ \key{\code{HasTrivialCanonicalBundle}}\par
+ \bi{各点で非零の複素交代三形式を与える。各逆チャートでの係数が正則である。}
+    {Give a nonzero complex alternating three-form at every point. Its coefficient in each chart must be holomorphic.}
+ \[
+      \focal{a_i=(a_j\circ g_{ji})\det_{\C}Dg_{ji}},
+           \qquad g_{ji}=\phi_j\circ\phi_i^{-1}.
+ \]
+ \aside{\bi{局所係数の変換則から接空間上の形式を復元する同値も証明する。}
+            {The equivalence with the coordinate description is itself a theorem.}}
+ \talknote{係数は逆チャートの微分を標準基底に作用させて三形式を評価したもの。行列式の向きはこの定義と連鎖律から決まる。実アトラスとの両立性を明記し、滑らかな構造を任意に取り替える余地をなくしている。}{主稿 §1、S3xS3/Statement.lean、Volume.lean、Transport.lean。}
+\end{frame}
+
+\begin{frame}{\bi{最後の定理に追加の引数はない}{The final theorem takes no extra arguments}}
+ \src{Bridge/Final.lean}{\code{Bridge/Final.lean}}
+ \par\bigskip
+ {\ttfamily\fontsize{10.5}{15}\selectfont
+   \textcolor{sea}{theorem} S3xS3.exists\_k\_trivial : S3xS3.Target := \textcolor{sea}{by}\\
+   \hspace*{1.1em}\textcolor{sea}{obtain} $\langle$S$\rangle$ := S3xS3.Analysis.Six.exists\_six\\
+   \hspace*{1.1em}\textcolor{sea}{obtain} $\langle$e$\rangle$ := S.product\_diffeomorph\\
+   \hspace*{1.1em}\textcolor{terra}{exact} S.target e\par}
+ \bigskip
+ \bi{$S$ は構成に使う六つの尖点のデータ。$e$ はそのモデルから標準積への実微分同相である。}
+    {The data $S$ determine the six-cusp construction. The map $e$ is a real diffeomorphism from its model to the standard product.}
+ \[
+  \phi_i\longmapsto\phi_i\circ e^{-1},\qquad
+  \eta\longmapsto(e^{-1})^*\eta .
+ \]
+ \talknote{最初の obtain で六端の構成に必要なデータの存在定理を使う。二つ目が手術と逆手術。最後はアトラスと三形式の移送であり、ここで固定した台集合上の主張になる。}{Bridge/Final.lean の S3xS3.exists\_k\_trivial。}
+\end{frame}
+
+\begin{frame}{\bi{命題の照合と証明の検査}{Checking the statement and the proof}}
+ \key{\bi{命題の照合}{Statement}}\quad
+ \bi{mathlib だけから通常のチャートを使って同じ問題を定式化し、固定した \code{Target} と同値であることを証明した。}
+    {A second formulation uses ordinary charts and imports only mathlib. A Lean proof identifies it with the fixed \code{Target}.}
+ \par\bigskip
+ \key{\bi{証明の検査}{Proof}}\quad
+ \bi{プロジェクトの全141モジュールを再検査した。二つの定式化の証明から依存をたどると、使う公理は次の三つだけである。}
+    {The project rechecked all 141 modules. Tracing dependencies from the proofs of both formulations gives only three axioms.}
+ \begin{center}
+   \texttt{propext}\qquad\texttt{Classical.choice}\qquad\texttt{Quot.sound}
+ \end{center}
+ \bi{さらに、書き出した証明項を別実装のカーネル \texttt{lean4lean} で検査した。}
+    {A second kernel implementation, \texttt{lean4lean}, also checked the exported proof terms.}
+ \aside{\src{README.md}{\bi{プロジェクトの検証記録}{Project verification record}}\quad
+ Lean 4.35.0-rc3\qquad \src{S3xS3/Comparison.lean}{Comparison.lean}}
+ \talknote{独立に記述したのは命題。二通り目の問題文への証明は同値を通して得る。固定した問題文から書き出した35,760宣言を照合し、二つの証明から到達する166,021宣言の公理を調べた。上流の六次元球面に関する問題文と全解答は読み込んでいない。}{主稿 §13、README の再現、CLOUD.md。数値はプロジェクトの検査記録による。}
+\end{frame}
+
+{\setbeamercolor{background canvas}{bg=ink}
+\begin{frame}[plain]
+ \color{white}
+ {\large\color{foam}\bi{最小の Betti 数を同時に実現する}{Both Betti numbers attain their minima}\par}
+ \vspace{6mm}
+ {\Large\[
+   \big(S^3\times S^3,J\big),\qquad K_J\simeq\OO,\qquad
+   \textcolor{sun}{(b_2,b_3)=(0,2)} .
+ \]}
+ \vspace{4mm}
+ \bi{六周回の関係式が非実の周期比を決める。\\
+     幅 $19$ の充填と平滑な一点での貼り替えが、最後の二周期を消す。}
+    {The sixfold relation forces a nonreal period ratio. The width-$19$ filling and a change of gluing at a smooth fibre kill the last two periods.}
+ \par\medskip
+ \bi{手術と逆手術により、標準の滑らかな積の上での存在が従う。}
+    {Surgery and its inverse give existence on the standard smooth product.}
+ \par\vspace{7mm}
+ {\color{foam}\href{https://github.com/uedakazushi/s3xs3-lean}{\texttt{github.com/uedakazushi/s3xs3-lean}}}
+ \talknote{最初の問いに戻る。正則三形式があることと、標準積上であることの双方を一つの閉じた Lean 定理が述べる。この証明は一例を与える。変形や他の複素構造の分類は別の問いである。}{主稿 定理1.1、Bridge/Final.lean。}
+\end{frame}}
+\input{supplement.tex}
+\end{document}

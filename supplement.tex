@@ -1,0 +1,189 @@
+% !TeX root = kobe.tex
+% For questions after the talk. The page numbers continue from the main talk.
+\section{\bi{補足}{Supplement}}
+
+\begin{frame}{\bi{積分定数を二つ消した後の計算}{After normalizing two integration constants}}
+ \[
+ F\mapsto F+(a,b)^{\mathsf t},\quad H\mapsto H+aY-bX,
+ \quad k_i\mapsto k_i+q_i a-p_i b .
+ \]
+ \bi{$(k_i)=(0,u,v,w,s,0)$ として六回の変換を合成する。}
+    {Compose the six transformations with $(k_i)=(0,u,v,w,s,0)$.}
+ \[
+ \Delta F=\binom{5u-9v+13w-16s}{-u+v-w+s}=0
+ \quad\Longrightarrow\quad
+ \begin{aligned}
+  u&=A,& v&=2A+3B,\\
+  w&=A+7B,& s&=4B .
+ \end{aligned}
+ \]
+ \bi{$A=u,\ B=v-2w+3s$ を使えば割り算は要らない。このとき}
+    {Take $A=u,\ B=v-2w+3s$ to avoid division. Then}
+ \[
+ \begin{aligned}
+ \Delta H&=u^2+v^2+w^2+s^2-4uv+8uw-11us-4vw+7vs-3ws\\
+         &=\focal{-2(A^2-AB+5B^2)} .
+ \end{aligned}
+ \]
+ \aside{\src{S3xS3/Decagon/Period.lean}{\code{fixed_from_six}\quad\code{period_of_fixed}}}
+ \talknote{本編12枚目の計算。先に $F$ のずれが零という条件を課してから第三成分のずれを書く。この順で元の $F$ に依存する項が消える。最後に複素数上で $B$ の非零性を使う。}{主稿 §2、Period.lean。}
+\end{frame}
+
+\begin{frame}{\bi{原始関数のずれから格子への作用を読む}{From the primitive to the lattice action}}
+ \bi{$A,B$ は実一次独立なので、次の整数係数 $C_\gamma^a\in\Z^2$ は一意。}
+    {Real independence of $A,B$ makes the integral columns $C_\gamma^a\in\Z^2$ unique.}
+ \[
+ F(\gamma t)-\gamma F(t)=A C_\gamma^1+B C_\gamma^2,
+ \quad C_{M_i}^1=n_i r_i v_i,\quad C_{M_i}^2=n_i s_i v_i .
+ \]
+ \bi{$L_t(u)=u_1-tu_2$ とおく。$L_{\gamma t}(\gamma u)=L_t(u)/j_\gamma$ より}
+    {Set $L_t(u)=u_1-tu_2$. Since $L_{\gamma t}(\gamma u)=L_t(u)/j_\gamma$,}
+ \[
+   \sigma(\gamma t)=\sigma(t)/j_\gamma+
+        \tau\underbrace{L_{\gamma t}(C_\gamma^1)}_{\ell_\gamma(t)}
+        -L_{\gamma t}(C_\gamma^2).
+ \]
+ \bi{したがって $w\mapsto w/j_\gamma+\ell_\gamma(t)z$ は格子の添字を次のように移す。}
+    {Hence $w\mapsto w/j_\gamma+\ell_\gamma(t)z$ acts on lattice indices by}
+ \[
+    \focal{(u,m,n)\longmapsto
+      (\gamma u+m C_\gamma^1+n C_\gamma^2,m,n)} .
+ \]
+ \talknote{添字 $(u,m,n)$ に対応する点は $(m+n\tau,L_t(u)+n\sigma)$ である。$\sigma$ の変換式の最後のマイナスが、格子上ではプラスになる。一意性から $C_{\gamma\delta}^a=C_\gamma^a+\gamma C_\delta^a$ も従う。}{主稿 §6、Bridge/Periods.lean。}
+\end{frame}
+
+\begin{frame}{\bi{幅 $19$ で逆向きに伸縮する二つの乗数}{Two opposite dilations at width nineteen}}
+ \bi{$\epsilon=\operatorname{sgn}(\im\tau)$ とし、整数 $j$ を次のように選ぶ。}
+    {Let $\epsilon=\operatorname{sgn}(\im\tau)$ and choose an integer $j$ with}
+ \[
+     0<j-\frac{\im V(0)}{\im\tau}<19 .
+ \]
+ \bi{周期 $\epsilon(\tau,V(Q))$ が $(X,Y)$ に掛ける乗数は}
+    {Translation by $\epsilon(\tau,V(Q))$ multiplies $(X,Y)$ by}
+ \[
+    \alpha=E\left(\epsilon\left(\tau+\frac{V-j\tau}{19}\right)\right),
+    \qquad\beta=E\left(\epsilon\frac{V-j\tau}{19}\right).
+ \]
+ \bi{小円板で $\hot{0<|\alpha|<1<|\beta|}$。$\zeta=E(1/19)$ と書くと残る同一視は}
+    {On a small disc $\hot{0<|\alpha|<1<|\beta|}$. With $\zeta=E(1/19)$ the residual action is}
+ \[
+   \focal{(X,Y)\longmapsto \zeta^k Q^l\,(\alpha^m X,\beta^m Y)},
+        \quad k\in\Z/19,\quad l,m\in\Z .
+ \]
+ \talknote{幅19の座標は $(1,j)$ と $(-1,19-j)$ の係数を指数化したもの。これらが張る部分格子の指数が19なので巡回群が残る。$(0,1)$ と $(0,t)$ は両方の成分にそれぞれ $\zeta$ と $Q$ を掛ける。}{主稿 §7.2、Bridge/WideLattice.lean。}
+\end{frame}
+
+\begin{frame}{\bi{原点に近づくときに許される重なり}{Which transitions survive near the centre?}}
+ \bi{第一座標系どうしで同じ点を表す $x,y$ が、それぞれ $Q=0$ 上の点に収束するとする。}
+    {Let equivalent points $x,y$ in the first chart converge to points over $Q=0$.}
+ \[
+   y_0=a Q^l x_0,\qquad y_2=b Q^l x_2,\qquad
+   (a,b)=\zeta^k(\alpha^m,\beta^m) .
+ \]
+ \bi{$m\to+\infty$ ならば $|a|\to0$、$|b|\to\infty$。$x_2,y_2$ の極限は非零なので}
+    {If $m\to+\infty$, then $|a|\to0$ and $|b|\to\infty$. Since $x_2,y_2$ have nonzero limits,}
+ \[
+    Q^{1-l}=a x_0 y_1\to0,\qquad Q^l=\frac{y_2}{b x_2}\to0
+       \quad\Longrightarrow\quad \hot{0<l<1}.
+ \]
+ \bi{これは整数条件に反する。$x,y$ を交換すれば $m\to-\infty$ も排除できる。}
+    {This contradicts integrality. Interchanging $x,y$ rules out $m\to-\infty$ as well.}
+ \aside{\bi{$m$ は有界。従って同種では $l=0$。異種では同様の評価で $l=0,1$ が残る。}
+            {Thus $m$ stays bounded and $l=0$ here. Across the two charts a similar estimate leaves $l=0,1$.}}
+ \talknote{式 $x_0x_1=y_0y_1=Q$ を使うと、消え得る成分で割る必要がない。$k,m$ を固定した後は $y_2/x_2$ の極限を使う。異種の場合はどちらを出発点とするかに合わせて $l$ の添字を一つずらす。}{主稿 §7.2、WideBounds、WideTransitions。}
+\end{frame}
+
+\begin{frame}{\bi{交換子が残り得るのは一成分だけ}{Only one commutator can survive}}
+ \bi{$L=U\oplus\Z e_1\oplus\Z e_2$ とし、$\omega$ を $U=\Z^2$ の標準基底の外積とする。}
+    {Write $L=U\oplus\Z e_1\oplus\Z e_2$. Let $\omega$ be the wedge of the standard basis of $U=\Z^2$.}
+ \[
+     (\textstyle\bigwedge^2 L)_\Gamma
+       =\textstyle\bigwedge^2 L\,/\,\langle B_ix\wedge B_i y-x\wedge y\rangle .
+ \]
+ \bi{$i=1,2,3$ で $d_i(x)=1$ となる $x\in U$ と $y=e_1$ を代入する。}
+    {For $i=1,2,3$ take $x\in U$ with $d_i(x)=1$ and $y=e_1$.}
+ \[
+   v_i\wedge e_1-r_i\omega=0,\qquad
+   \det\begin{pmatrix}0&-1&-2\\-2&-1&1\\1&2&2\end{pmatrix}=\hot{1}.
+ \]
+ \bi{従って $\omega$ と $U\wedge e_1$ が消え、$y=e_2$ とすれば $U\wedge e_2$ も消える。}
+    {This kills $\omega$ and $U\wedge e_1$. Taking $y=e_2$ kills $U\wedge e_2$ as well.}
+ \[
+    \focal{(\textstyle\bigwedge^2 L)_\Gamma
+       =\Z\,[e_1\wedge e_2]=\Z\,[(e_1+jv_6)\wedge e_2]} .
+ \]
+ \talknote{行列の列は $(-r_i,p_i,q_i)$。最後の二成分で取る行列式が不変なので、この段階で商はちょうど無限巡回群。幅19の二円板の比較が最後の生成元を消す。}{主稿 §§3, 9、S3xS3/Decagon/Exterior.lean。}
+\end{frame}
+
+\begin{frame}{\bi{整数係数での分裂を直接見る}{An integral splitting by inspection}}
+ \bi{$D_0$ の第 $i$ 列を $n_i(p_i,q_i)^{\mathsf t}$、$R$ の第 $i$ 行を $d_iB_{i+1}\cdots B_6$ とする。}
+    {Let $D_0$ have columns $n_i(p_i,q_i)^{\mathsf t}$, and let $R$ have rows $d_iB_{i+1}\cdots B_6$.}
+ \[
+   \left(\begin{array}{c|c} R&S\end{array}\right)
+   =\left(\begin{array}{rrrr|rr}
+     -1&-2&0&0&-2&-3\\
+      1&5&1&0&2&4\\
+     -1&-9&-2&3&-1&-2\\
+      1&13&1&-5&0&0\\
+     -1&-16&0&4&0&0\\
+      0&1&0&0&0&0
+    \end{array}\right),\qquad
+    \begin{aligned}
+      D_0R&=0,\\
+      D_0S&=I_2,\\
+      \det(R\mid S)&=\hot{1}.
+    \end{aligned}
+ \]
+ \bi{よって次の列は分裂完全で、任意の可換群に値を取る双対列も完全。}
+    {Thus the sequence splits over $\Z$ and remains exact after applying $\operatorname{Hom}(-,G)$ for any abelian group $G$.}
+ \[
+   0\longrightarrow\Z^4\xrightarrow{\ R\ }\Z^6
+     \xrightarrow{\ D_0\ }\Z^2\longrightarrow0 .
+ \]
+ \talknote{右二列が切断を与える。$D_0R=0$ には積 $B_1\cdots B_6=I$ の望遠鏡和を使うこともできる。任意の係数群、特に三角形を係数とした群で標識変更のずれを取り除くときに、この分裂を双対化する。}{主稿 §§3, 9、S3xS3/Decagon/Integral.lean。}
+\end{frame}
+
+\begin{frame}{\bi{逆手術で芯を越える写像}{Extending across the core in reverse surgery}}
+ \bi{法枠を揃えた後、芯の近くで球面への写像は方向を表す記法で}
+    {After matching the framing, the map into the sphere is given near the core by the ray}
+ \[
+    (s,v)\longmapsto
+     [\|v\|s,v/\|v\|]=[s,v/\|v\|^2],
+     \qquad s\in S^3,\quad 0\ne v\in\R^3 .
+ \]
+ \bi{$N\in S^3$、$U:\R^3\to N^\perp$ を線形等長写像として}
+    {For $N\in S^3$ and a linear isometry $U:\R^3\to N^\perp$, put}
+ \[
+    P(w)=\frac{2Uw+(\|w\|^2-1)N}{1+\|w\|^2},
+      \qquad \focal{P(v/\|v\|^2)=-P(-v)} .
+ \]
+ \bi{右辺は $v=0$ で $N$ をとる逆立体射影の座標である。従って}
+    {The right side is an inverse stereographic chart taking $v=0$ to $N$. Hence}
+ \[
+    (s,v)\longmapsto (s,-P(-v))
+       \quad\bi{\text{は芯の上でも局所微分同相。}}{\text{is a local diffeomorphism even at the core.}}
+ \]
+ \talknote{角括弧は $\R^4\oplus\R^3$ の非零ベクトルを正のスカラー倍で割り、選んだ等長写像で球面に送った点。ベルト球面を除いた点は第一成分を長さ1に規格化できる。式の右辺を使えば逆写像の滑らかさも見える。}{主稿 §12、RadialPatch、StereoPatch、AlignedSurgery。}
+\end{frame}
+
+\begin{frame}{\bi{文献と Lean の証明への入口}{References and entry points to the proof}}
+ \key{\bi{存在問題と構成}{The question and construction}}\par
+ \href{https://mathoverflow.net/q/438252}{MathOverflow 438252}\quad
+ \bi{自明な標準束をもつ三次元多様体の Betti 数}{Minimal Betti numbers of threefolds with trivial canonical class}\par
+ \href{https://arxiv.org/abs/math/0510063v1}{M.~Schütt and J.~Top, \textit{Arithmetic of the $[19,1,1,1,1,1]$ fibration}, Prop.~1.1.}\par
+ \src{papers/s3xs3-lean.tex}{\bi{十角形を使う別証と形式化の原稿}{Manuscript on the decagon proof and its formalization}}\quad
+ \bi{定理 1.1、§§2--13}{Theorem 1.1 and §§2--13}
+ \par\bigskip
+ \key{\bi{再利用した定理}{Upstream results}}\par
+ \href{https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/SphereSixComplex/Prerequisites/Topology/Sphere/Recognition.lean}{\code{sphere-six-complex}}\quad
+ \bi{単連結なホモロジー六次元球面の判定}{Recognition of simply connected homology six-spheres}\par
+ \href{https://github.com/deancureton/lean-proofs/blob/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/NoExoticSixSphere/Classification.lean}{\code{lean-proofs}}\quad
+ \bi{六次元球面の滑らかな構造の一意性}{Uniqueness of the smooth structure on the six-sphere}
+ \par\bigskip
+ \key{\bi{形式命題と証明}{Formal statements and proof}}\par
+ \src{S3xS3/Statement.lean}{\code{Statement.lean}}\quad
+ \src{S3xS3/Comparison.lean}{\code{Comparison.lean}}\quad
+ \src{Bridge/Final.lean}{\code{Final.lean}}\quad
+ \src{CLOUD.md}{\code{CLOUD.md}}
+ \talknote{原証明は『$S^3\times S^3$ 上の正則体積形式と極大楕円 K3 曲面』定理1.1。この講演はその存在部分を示す十角形による別証を扱った。上流の一般定理との境界、版と検証方法は原稿の文献表、Bridge の README と CLOUD.md を参照。}{s3xs3-lean v1.0、コミット d68b5e1。}
+\end{frame}
