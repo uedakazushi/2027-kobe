@@ -1,1 +1,314 @@
-PLACEHOLDER
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{luatexja}
+\usepackage[haranoaji]{luatexja-preset}
+\usepackage{amsmath,amssymb,mathtools,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{navy}{HTML}{17324F}
+\definecolor{teal}{HTML}{087F8C}
+\setbeamercolor{structure}{fg=teal}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamercolor{block title}{bg=navy,fg=white}
+\setbeamercolor{block body}{bg=navy!5}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\scriptsize Kobe 2027\quad\insertframenumber/\inserttotalframenumber\hspace{1em}\vspace{.5em}}
+\newcommand{\C}{\mathbb C}\newcommand{\Z}{\mathbb Z}
+\newcommand{\HH}{\mathbb H}\newcommand{\cO}{\mathcal O}
+\newcommand{\dd}{\mathrm d}
+\title{標準の $S^3\times S^3$ 上の正則体積形式\\[.35em]\large 幾何学的構成と Lean による形式証明}
+\author{植田 一石（東京大学）}
+\institute{Moduli spaces, singularities and related topics\\神戸大学}
+\date{2027年2月8--10日}
+\begin{document}
+\begin{frame}[plain]\titlepage\end{frame}
+\begin{frame}{問い：非 Kähler な Calabi--Yau 三次元多様体}
+\begin{block}{主定理（s3xs3-lean）}
+標準の滑らかな $S^3\times S^3$ 上に可積分複素構造 $J$ と零点を持たない正則三形式 $\Omega$ が存在する。
+\[K_{(S^3\times S^3,J)}\simeq\cO_{(S^3\times S^3,J)}.\]
+\end{block}
+\begin{itemize}
+\item $H^2(S^3\times S^3;\mathbb R)=0$ より、この複素構造は非 Kähler。
+\item $c_1=0$ だけでは足りない：正則体積形式の自明化を構成する。
+\item 標準の微分構造を固定した存在定理である。
+\end{itemize}
+\end{frame}
+\begin{frame}{問題の背景}
+\begin{itemize}
+\item Calabi--Eckmann：球面の積には非 Kähler 複素構造が存在する。
+\item 今回はさらに $K_X\simeq\cO_X$ を要求。
+\item $b_2=0$, $b_3=2$ のコンパクト複素三次元多様体を実現する。
+\item 特異ファイバーとモジュラー形式の具体的な構成が鍵となる。
+\end{itemize}
+\begin{block}{二段階の作戦}
+まず $K_X\simeq\cO_X$ を持つ $X$ を作り、後から
+$X\cong_{\rm diff}S^3\times S^3$ を証明する。
+\end{block}
+\end{frame}
+\begin{frame}{証明のロードマップ}
+\centering
+\begin{tikzpicture}[node distance=.63cm, every node/.style={font=\small},box/.style={draw=teal,rounded corners,fill=teal!6,text width=10cm,minimum height=.68cm,align=center},arr/.style={-Latex,thick,draw=navy}]
+\node[box](a){24枚の Belyi 被覆と六つの放物変換};
+\node[box,below=of a](b){重さ3の形式、二段階の積分、非実周期};
+\node[box,below=of b](c){トーラス族の六端の充填と平滑点の貼り替え};
+\node[box,below=of c](d){$\pi_1(X)=0$, $H_2(X;\Z)=0$, $H_3(X;\Z)=\Z^2$};
+\node[box,below=of d](e){枠付き手術と六次元球面の認識};
+\node[box,below=of e](f){逆手術：$X\cong_{\mathrm{diff}}S^3\times S^3$};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f}{\draw[arr](\x)--(\y);}
+\end{tikzpicture}
+\end{frame}
+\begin{frame}{六つの尖点と放物変換}
+\begin{columns}[T]\column{.51\textwidth}
+\[
+\begin{aligned}
+v_1&=(-2,1),&v_2&=(-1,2),\\
+v_3&=(1,2),&v_4&=(3,2),\\
+v_5&=(3,1),&v_6&=(1,0).
+\end{aligned}
+\]
+尖点幅
+\[(n_1,\ldots,n_6)=(1,1,1,1,1,19).\]
+\column{.46\textwidth}
+\begin{block}{モノドロミー}
+\[A_ix=x+n_i\det(v_i,x)v_i,\]
+\[A_1A_2A_3A_4A_5A_6=I.\]
+\end{block}
+\end{columns}
+上半平面の理想十角形と六つの尖点を標識する。
+\end{frame}
+\begin{frame}{Belyi 被覆による構成}
+\begin{itemize}
+\item Schütt--Top の多項式 $A,B,D$ を用いる。
+\[
+J(x)=\frac{4A(x)^3}{-27D(x)},\qquad 4A^3-B^2=-27D.
+\]
+\item 次数24の分岐型：
+\[
+0:3^8,\quad1:2^{12},\quad\infty:19^1\,1^5.
+\]
+\item Riemann--Hurwitz：
+\[2g-2=-48+(16+12+18)=-2,\quad g=0.\]
+\item 二生成元の有限置換の同時共役で十角形を同定。
+\end{itemize}
+\begin{block}{形式化の利点}
+一般の多角形定理を避け、具体的な多項式計算と有限置換で進める。
+\end{block}
+\end{frame}
+\begin{frame}{重さ3の形式}
+標識付き上半平面の関数 $T(t)$ と六つの尖点値 $a_i$ を取る。
+\[
+f(t)^2=\frac{T'(t)^3}{\prod_{i=1}^{6}(T(t)-a_i)}.
+\]
+\begin{itemize}
+\item 右辺は $\HH$ 上の正則単元なので平方根 $f$ が存在。
+\item 尖点座標 $q=\exp(2\pi it/n_i)$ で $f$ は一次の零点。
+\item $M=\left(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right)$ に対し
+\[f(Mt)=(ct+d)^3f(t).\]
+\end{itemize}
+\hfill\scriptsize Bridge/FourierRoot.lean
+\end{frame}
+\begin{frame}{二段の原始関数}
+\[
+\dd F=f(t)\binom{t}{1}\dd t,\qquad
+\dd h=\det(F,\dd F).
+\]
+各尖点に対し
+\[F(A_it)=A_iF(t)+k_iv_i.\]
+$w_i=A_1\cdots A_{i-1}v_i$ とおくと、六周回の閉性から
+\[
+\sum_i k_iw_i=0,\qquad
+\sum_i\frac{k_i^2}{n_i}+
+\sum_{i<j}k_ik_j\det(w_i,w_j)=0.
+\]
+\begin{block}{要点}
+第二の積分 $h$ は周期の\alert{二次関係}を与える。
+\end{block}
+\end{frame}
+\begin{frame}{周期比の非実性と判別式 $-19$}
+$k_1=k_6=0$ に規格化すると
+\[
+(k_i)=(0,A,2A+3B,A+7B,4B,0).
+\]
+二次関係は
+\[A^2-AB+5B^2=0.\]
+最大値原理で $(A,B)\ne(0,0)$。$\tau=-A/B$ とおけば
+\begin{block}{非実周期の存在}
+\[
+\boxed{\tau^2+\tau+5=0},\qquad
+\tau=\frac{-1\pm i\sqrt{19}}2.
+\]
+\end{block}
+これが $\C^2$ 内にランク4の周期格子を作る鍵。
+\hfill\scriptsize S3xS3/Decagon/Period.lean
+\end{frame}
+\begin{frame}{複素二次元トーラスの族}
+$L_t(x_1,x_2)=x_1-tx_2$ として
+\[
+\Lambda_t=\Big\langle(0,1),(0,-t),(1,0),
+\bigl(\tau,-L_t(F/B)\bigr)\Big\rangle_{\Z}\subset\C^2.
+\]
+$t,\tau\notin\mathbb R$ により $\Lambda_t$ はランク4の格子。
+\[
+X_t=\C^2/\Lambda_t,\qquad
+0\longrightarrow E_t\longrightarrow X_t
+\longrightarrow E_\tau\longrightarrow0,
+\quad E_u=\C/(\Z+u\Z).
+\]
+\begin{block}{全空間の正則三形式}
+\[
+\Omega=f(t)\,\dd t\wedge\dd z\wedge\dd w
+\]
+はモノドロミーの座標変換に関して不変。
+\end{block}
+\end{frame}
+\begin{frame}{幅1の五端の充填}
+節点の局所模型 $Q=x_0x_1$ を使う。
+\[
+\dd Q\wedge\dd z\wedge\frac{\dd x_0}{x_0}
+=\dd x_0\wedge\dd x_1\wedge\dd z.
+\]
+\begin{itemize}
+\item 極に見える $x_0^{-1}$ は外積で相殺される。
+\item 特異ファイバーを許しても\alert{全空間は滑らか}。
+\item 五つの尖点をこの形式で充填する。
+\end{itemize}
+\hfill\scriptsize Bridge/NodalTransitions.lean, NodalCompact.lean
+\end{frame}
+\begin{frame}{幅19の端と平滑点}
+\begin{itemize}
+\item 幅19の尖点では19次巡回商と二枚の局所チャート：
+\[(X,Y)=(x_0,x_2)\qquad\text{または}\qquad (Qx_2,x_0).\]
+\item 体積係数は正則単元 $u(Q)$ を用いて
+\[
+\pm\frac{19u(Q)}{(2\pi i)^2x_2}.
+\]
+\item 別の平滑点では対数を用いたトーラス方向の平行移動で貼り替える。
+\item 商の Hausdorff 性、コンパクト性、形式の延長を確認。
+\end{itemize}
+\begin{block}{到達点}
+コンパクト滑らかな複素三次元多様体 $X$ と零点のない $\Omega\in H^0(X,K_X)$。
+\end{block}
+\end{frame}
+\begin{frame}{単連結性：四つの周期を消す}
+正則部分のファイバーの周期格子は $\Z^4$。
+\begin{enumerate}
+\item 幅1の五端の消滅サイクルで最初の二方向を消す。
+\item 幅19の端で $e_1+jv_6$ が消え、$e_1$ も消える。
+\item 平滑点の貼り替えで $e_2$ が消える。
+\end{enumerate}
+\begin{block}{形式化で採用した方法}
+普遍被覆の切断を正則部分で構成し、各充填チャートに延長する。
+\[\boxed{\pi_1(X)=0}.\]
+\end{block}
+\hfill\scriptsize Bridge/ThinCycles.lean, WideCycle.lean, SimplyConnected.lean
+\end{frame}
+\begin{frame}{整数第二ホモロジー：普遍二次コサイクル}
+\[
+G_X=C_2(X)/\partial C_3(X),\qquad
+\Omega_X(\sigma)=[\sigma]\in G_X.
+\]
+小さい二単体について単一の一コチェイン $b$ が
+\[\delta b=\Omega_X\]
+を満たせば、任意の小さい二サイクル $z$ について
+\[\Omega_X(z)=b(\partial z)=0.\]
+小さい特異鎖の擬同型から $H_2(X;\Z)=0$。
+\begin{block}{技術的核心}
+格子交換子 $\bigwedge^2\Z^4$ の関係と八つの横断円板で、局所解の貼り合わせを保証。
+\end{block}
+\hfill\scriptsize Bridge/UniversalTwo.lean, EightDiscs.lean, ModelHtwo.lean
+\end{frame}
+\begin{frame}{Euler 数と第三ホモロジー}
+各端の局所表示と有限開被覆の加法性から
+\[\chi(X)=0.\]
+$\pi_1=0$ と $H_2(X;\Z)=0$、Poincaré 双対性より
+\[\chi(X)=2-b_3(X),\qquad b_3(X)=2.\]
+整数係数の双対性と普遍係数定理により捩れも排除。
+\begin{block}{整数ホモロジーの結論}
+\[
+H_k(X;\Z)=
+\begin{cases}
+\Z&k=0,6,\\
+\Z^2&k=3,\\
+0&\text{その他}.
+\end{cases}
+\]
+\end{block}
+\end{frame}
+\begin{frame}{枠付き手術から標準積へ}
+\begin{enumerate}
+\item $X$ は2-connected：$\pi_3(X)\cong H_3(X;\Z)=\Z^2$。
+\item 原始三次類を枠付き埋め込み $S^3\times D^3\hookrightarrow X$ で表す。
+\item $S^3\times D^3$ を $D^4\times S^2$ に取り替える。
+\item 手術後 $Y$ は単連結な整数ホモロジー六次元球面。
+\item 既存の Lean 定理で $Y\cong_{\rm diff}S^6$。
+\item ベルト球面と法枠を揃えて逆手術：
+\[\boxed{X\cong_{\rm diff}S^3\times S^3}.\]
+\end{enumerate}
+\hfill\scriptsize Bridge/FramedTube.lean, SurgeryModel.lean, InverseSurgery.lean
+\end{frame}
+\begin{frame}{Lean の固定目標}
+\begin{block}{Statement.lean}
+\texttt{Target} は標準の $S^3\times S^3$ 上の次のデータを要求：
+\begin{enumerate}
+\item 複素三次元アトラス：\texttt{ChartedSpace}
+\item 正則な遷移写像：\texttt{IsManifold I $\omega$}
+\item 恒等微分同相による実構造の一致：\texttt{SmoothlyCompatible}
+\item 零点のない正則三形式：\texttt{HasTrivialCanonicalBundle}
+\end{enumerate}
+\end{block}
+\begin{itemize}
+\item 単なるホモロジー型でも、$c_1=0$ でもない。
+\item \texttt{Independent.lean} に独立命題を記述し同値を検証。
+\end{itemize}
+\end{frame}
+\begin{frame}{閉じた最終定理}
+最終定理：
+\[\texttt{S3xS3.exists\_k\_trivial : S3xS3.Target}\]
+\begin{block}{Bridge/Final.lean の証明}
+\ttfamily\small
+theorem S3xS3.exists\_k\_trivial : S3xS3.Target := by\\
+\quad obtain $\langle$S$\rangle$ := S3xS3.Analysis.Six.exists\_six\\
+\quad obtain $\langle$e$\rangle$ := S.product\_diffeomorph\\
+\quad exact S.target e
+\end{block}
+\begin{itemize}
+\item コンパクト複素モデルの構成
+\item 標準積との微分同相
+\item 構造と体積形式の移送
+\end{itemize}
+\end{frame}
+\begin{frame}{監査と検証の位置づけ}
+\begin{itemize}
+\item リポジトリ README の報告：141モジュールを \texttt{leanchecker} で再検査。
+\item 512宣言の依存公理を点検、到達する166,021宣言を監査。
+\item 依存公理は \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} のみ。
+\item 別カーネル \texttt{lean4lean} による証明データ検査に成功と報告。
+\item 固定命題と独立命題の同値も証明。
+\end{itemize}
+\begin{block}{区別}
+以上は s3xs3-lean の記録された検査結果であり、講演スライド作成時に Lean 全体を再実行したことを意味しない。
+\end{block}
+\end{frame}
+\begin{frame}{今後の数学的問題}
+\begin{itemize}
+\item 代数次元、変形、剛性、複素構造の相互の区別。
+\item 別のモジュラー曲線・周期格子・充填データへの一般化。
+\item 非 Kähler $K$-trivial 多様体の幾何とモジュライ。
+\end{itemize}
+\begin{block}{結論}
+\begin{center}\Large
+標準の $S^3\times S^3$ に、\\
+零点のない正則三形式を持つ複素構造が存在する。
+\end{center}
+\end{block}
+\centering\href{https://github.com/uedakazushi/s3xs3-lean}{github.com/uedakazushi/s3xs3-lean}
+\end{frame}
+\begin{frame}{参照}
+\footnotesize
+\begin{thebibliography}{9}
+\bibitem{ueda} K. Ueda, \emph{Six parabolic transformations and a holomorphic volume form}, \href{https://github.com/uedakazushi/s3xs3-lean}{s3xs3-lean} (2026), manuscript and Lean formalization.
+\bibitem{fantasy} K. Ueda, \href{https://github.com/uedakazushi/reids-fantasy}{reids-fantasy}, volume-sphere manuscript.
+\bibitem{st} M. Schütt and J. Top, \href{https://arxiv.org/abs/math/0510063}{arXiv:math/0510063}; the polynomial identities used in the construction.
+\bibitem{sphere} \href{https://github.com/deancureton/sphere-six-complex}{sphere-six-complex}, fixed upstream theorem for six-sphere recognition.
+\bibitem{ce} E. Calabi and B. Eckmann, \emph{A class of compact, complex manifolds which are not algebraic}, Ann. of Math. (1953).
+\end{thebibliography}
+\end{frame}
+\end{document}
