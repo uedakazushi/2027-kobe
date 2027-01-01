@@ -1,0 +1,115 @@
+% !TeX root = 2027-kobe.tex
+\section{\bi{予備}{Further details}}
+\begin{frame}{\bi{Leray の同型と交叉形式}{Leray and the intersection pairing}}
+\bi{$F$ はファイバー類、$F_i$ は各成分、$O$ は零切断。$I_n$ の輪を一周するコホモロジー類は不変部分の原始生成元となり、$R^1g_*\Z=j_*W$。}
+   {Let $F$ be the fibre class, $F_i$ the components and $O$ the section. A generator of $H^1(I_n,\Z)$ gives a primitive invariant class, so $R^1g_*\Z=j_*W$.}
+\[
+ H^1(C,j_*W)=
+ \frac{\{u\in H^2(S,\Z):u\cdot F_i=0\ \ \forall i\}}
+ {\Z F}.
+\]
+\bi{$F\cdot O=1$ より、$O$ に直交する代表元が一意。この代表元全体が $T(S)$。}
+   {Since $F\cdot O=1$, each class has a unique representative orthogonal to $O$. These representatives form $T(S)$.}
+\[
+ (c_i,c_j)_S
+   =\pm\int_\Sigma\langle c_i\smile\widetilde c_j\rangle_W,\qquad
+ \widetilde c_j\in H^1(\Sigma,\partial\Sigma;W).
+\]
+\hint{\bi{積は Leray の積。$W$ の二つの係数は楕円曲線上で積分する。}
+   {This is the Leray product. Pair the two $W$ coefficients by integration on the fibre.}}
+\note{上の分子は全ファイバーへの制限の核。Leray の $(2,0)$ 項は切断により $\Z F$ で、残る $(1,1)$ 項に高次微分はない。
+片方のクラスは境界で消えるのでコンパクト台をもつ代表を選んで積を計算できる。
+相対持ち上げの違いは境界から来るので、他方の類との積は変わらない。}
+\end{frame}
+
+\begin{frame}{\bi{指数と収縮率の計算}{Computing the two multipliers}}
+\bi{$e_2=(\tau,v)$ を $n_1,n_2$ で書き直す。}
+   {Express $e_2=(\tau,v)$ in the basis $n_1,n_2$.}
+\[
+ e_2=(\tau+r)n_1+r n_2,\qquad r=\frac{v-m\tau}{19}.
+\]
+\[
+ \alpha=\exp(2\pi i(\tau+r)),\qquad \beta=\exp(2\pi i r).
+\]
+\bi{$p=(m-\operatorname{Im}v/\operatorname{Im}\tau)/19$ とおくと}
+   {Set $p=(m-\operatorname{Im}v/\operatorname{Im}\tau)/19$. Then}
+\[
+ (-\log|\alpha|,-\log|\beta|)=
+ 2\pi\operatorname{Im}\tau\,(\oldp{1-p},\focus{-p}).
+\]
+\lead{\bi{$0<p(0)<1$ となる整数 $m$ を選ぶ。円板を縮めると両符号は一定。}
+   {Choose $m\in\Z$ with $0<p(0)<1$. Both signs persist on a small disc.}}
+\note{最初に $w\mapsto w-u(q)z$ としているので $v$ はこの変更後の第二成分。区間の長さが19ある。
+局所的には幅が一より大きければ同じ選択ができる。大域的には格子の階数と行列式が効く。}
+\end{frame}
+
+\begin{frame}{\bi{階段の商が固有になる理由}{Why the staircase quotient is proper}}
+\bi{$a=-\log|X|,\ d=-\log|Y|,\ D=-\log|q|$ とおく。}
+   {Put $a=-\log|X|,\ d=-\log|Y|,\ D=-\log|q|$.}
+\[
+ h=pa+(1-p)d,\qquad
+ e_2:h\mapsto h,\qquad b:h\mapsto h+D .
+\]
+\bi{$b$ で $0\le h<D$ に戻す。次に $e_2$ で階段へ近づける。}
+   {Use $b$ to arrange $0\le h<D$. Then apply $e_2$ to approach the step.}
+\[
+\begin{array}{ccl}
+ 0\le h\le pD &\Rightarrow& d=O(1),\quad a\in[0,D]+O(1),\\[2pt]
+ pD\le h<D &\Rightarrow& a=D+O(1),\quad d\in[0,D]+O(1).
+\end{array}
+\]
+\bi{第一行は $(X,q/X,Y)$、第二行は $(Y,q/Y,X/q)$ のコンパクト集合に入る。}
+   {The representatives stay in compact subsets of the charts $(X,q/X,Y)$ and $(Y,q/Y,X/q)$ respectively.}
+\credit{\bi{局所模型の先行例}{Related local models}\quad
+\srclink{https://hexagonmath.org/pdf/2612.00159v2}{Hexagon 2612.00159v2} (AI), Prop.~31.7, (31.88)--(31.90), Prop.~32.2.}
+\note{$p,1-p$ は正の下界をもつ。極限が二つの座標近傍にあるなら同じ辺か隣り合う辺であり、
+隣接時は重なりの座標変換で一致する。作用の固有不連続性には、コンパクト集合同士を移す $b$ の冪を $h$ で抑える。
+同じ辺なら単元の座標で $e_2$ の冪が有界。横から縦に移るとき、移動後の第三座標と移動前の第二座標の積が絶対値で $|\alpha|^l$、
+移動後の第一座標と移動前の第三座標の比が $|\beta|^l$ となり、両方が上に有界なので $l$ は有界。縦から横も同様。}
+\end{frame}
+
+\begin{frame}{\bi{積トーラスの差をとれる理由}{Why we may subtract the two tori}}
+\bi{境界のトーラス束 $M\to S^1$ は $K(G,1)$ であり、$G=B\rtimes\Z$。不変な $e_2$ は $G$ の中心にある。}
+   {The boundary torus bundle $M\to S^1$ is a $K(G,1)$ for $G=B\rtimes\Z$. The invariant element $e_2$ is central in $G$.}
+\[
+ G\times\Z\longrightarrow G,\qquad(g,r)\longmapsto g\,e_2^{\,r}
+\]
+\bi{これは群準同型で、$H_1(G)\otimes H_1(\Z)\to H_2(G)$ を誘導する。従って}
+   {This homomorphism induces a pairing $H_1(G)\otimes H_1(\Z)\to H_2(G)$. Hence}
+\[
+ [\mu'\times e_2]-[\mu\times e_2]
+ =[(\mu'\mu^{-1})\times e_2]
+ =[n_1\wedge e_2].
+\]
+\hint{\bi{両成分で $e_2$ のループは、収縮の乗数の対数を使って円板上にも延ばせる。}
+{On each component, logarithms of the multipliers extend the $e_2$ loop across the disc.}}
+\note{群の積そのものが準同型になると主張していない。第二変数を中心に限ることが重要。
+第一成分では $(X,Y)$、第二成分では $(q/X,Y)$ がともに非零の部分に沿って各乗数の対数を連続に選ぶ。}
+\end{frame}
+
+\begin{frame}{\bi{Lean で証明された範囲}{What was proved in Lean?}}
+\lead{\texttt{S3xS3.exists\_k\_trivial}}\quad
+\bi{標準の滑らかな $\SSS$ 上に、正則体積形式を持つ複素構造が存在する。}
+   {The standard smooth $\SSS$ has a complex structure with a holomorphic volume form.}
+\medskip
+\begin{center}
+\renewcommand{\arraystretch}{1.36}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & \bi{今日の説明}{This talk} & \bi{形式証明}{Formal proof}\\
+\midrule
+\bi{周期}{Periods} & $T(S)$, \bi{Euler 完全列}{Euler sequence} & \bi{十角形と二段の原始関数}{A decagon and two primitives}\\
+$H_2$ & \bi{双対性と交叉形式}{Duality and intersection} & \bi{特異鎖と八枚の円板}{Singular chains and eight discs}\\
+\bi{微分同相型}{Diffeomorphism} & \bi{Smale の分類}{Smale's classification} & \bi{手術、$S^6$ の判定、逆手術}{Surgery via $S^6$}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\hint{\bi{この講演の短い証明や $a(X)=1$ の計算は、形式証明の範囲外。}
+   {The short proof here and the calculation of $a(X)$ go beyond the formal statement.}}
+\credit{\srclink{\refgeom}{\bi{幾何学的構成}{Geometric construction}, \S\S2--6}\quad
+\srclink{https://github.com/uedakazushi/s3xs3-lean/blob/d68b5e1d66b375a30fd9d46f106192698ff08a3f/papers/s3xs3-lean.tex}{\bi{形式化の解説}{Guide to the formal proof}}\quad
+\srclink{\reflean}{s3xs3-lean}}
+\note{指定された存在定理を二つの方法で読む。二つの手法で作られた複素構造が双正則同型であるという比較はここでは行っていない。
+形式化では実アトラスと標準積の間の恒等写像の両方向の滑らかさを含む。}
+\end{frame}

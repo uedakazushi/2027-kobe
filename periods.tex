@@ -1,0 +1,192 @@
+% !TeX root = 2027-kobe.tex
+\section{\bi{四つの周期}{Four periods}}
+\begin{frame}{\bi{19 角形と五つの節点曲線}{A 19-gon and five nodal curves}}
+\bi{切断付き楕円 K3 曲面 $g:S\to C$ で、特異ファイバーが $I_{19}+5I_1$ のものをとる。}
+   {Take a Jacobian elliptic K3 surface $g:S\to C$ with singular fibres $I_{19}+5I_1$.}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{.42\textwidth}
+\centering\KThreeGraph
+\end{column}
+\begin{column}{.55\textwidth}
+\bi{零切断とファイバーが双曲平面 $U$ を張る。零切断に会わない 18 成分を加えると}
+   {The section and a fibre span $U$. Add the 18 components disjoint from the section.}
+\[
+       U\oplus A_{18}(-1)\ \subseteq\ \NS(S).
+\]
+\bi{階数は上限の 20。判別式の絶対値 $19$ は平方因子を持たないので、等号が成立する。従って $\MW(S)=0$。}
+   {The rank is already 20. The absolute discriminant is square-free, so equality holds and $\MW(S)=0$.}
+\credit{Iron, Shioda\quad \srclink{https://arxiv.org/abs/math/0510063}{Schütt--Top, Prop.~1.1}}
+\end{column}
+\end{columns}
+\note{図は双対グラフ。頂点は既約成分、辺は節点。K3 の Euler 数は $19+5=24$。
+指数の二乗は判別式を割る。自明格子が Néron--Severi 格子を尽くし、Mordell--Weil 群は捩れを含めて零。}
+\end{frame}
+
+\begin{frame}{\bi{超越格子が固定楕円曲線を与える}{The fixed elliptic curve comes from $T(S)$}}
+\[
+ \trans=\NS(S)^\perp\subset H^2(S,\Z),\qquad
+ T(S)_\C=H^{2,0}(S)\oplus H^{0,2}(S).
+\]
+\bi{$T(S)_\R$ の元は $(0,2)$ 成分で決まる。従って Hodge 射影は実線形同型を与える。}
+   {The $(0,2)$ part determines a class in $T(S)_\R$. Hodge projection gives a real isomorphism}
+\[
+ \rho_{\R}:T(S)_{\R}\xrightarrow{\ \sim\ }H^2(S,\OO_S)\simeq\C.
+\]
+\bi{整数格子の像で割ると、楕円曲線が得られる。}
+   {The integral periods form a lattice, so we get an elliptic curve.}
+\[
+   \focus{E}=\frac{H^2(S,\OO_S)}{\rho(T(S))}
+      \simeq\frac{\C}{\Z+\Z\tau},
+      \qquad \tau=\frac{1+\sqrt{-19}}{2}.
+\]
+\credit{\srclink{https://arxiv.org/abs/math/0007171}{Shimada--Zhang, Table 2, no.~112}\quad
+$\operatorname{Gram}(T(S))=\left(\begin{smallmatrix}2&1\\1&10\end{smallmatrix}\right)$}
+\note{K3 格子の階数は22。基底を右下の行列のようにとり、$\rho(c_1)=1,\rho(c_2)=\tau$ とする。
+核 $H^{2,0}$ が等方的なので $(c_2-\tau c_1)^2=10-2\tau+2\tau^2=0$。虚部が正になる向きを選ぶ。
+この CM の具体値は構成には不要。}
+\end{frame}
+
+\begin{frame}{\bi{動く楕円曲線の周期を底の上で見る}{The periods of the varying elliptic curve}}
+\bi{六つの特異値を除き $j:\reg\hookrightarrow C$ とする。交叉対で $H_1$ と $H^1$ を同一視する。}
+   {Let $j:\reg\hookrightarrow C$ omit the six singular values. Identify $H_1$ with $H^1$ by intersection.}
+\[
+ \kerW_t=H_1(S_t,\Z),\qquad
+ \HH=R^1g_*\OO_S\simeq K_C=\OO(-2),\qquad
+ \oldp{S_t}=\HH_t/\kerW_t .
+\]
+\gap
+\bi{周期の包含 $j_*W\hookrightarrow\HH$ に $H^1(C,-)$ を施すと、先ほどの射影が現れる。}
+   {Apply $H^1(C,-)$ to the period inclusion $j_*W\hookrightarrow\HH$. We recover $\rho$.}
+\[
+\begin{array}{ccc}
+ H^1(C,j_*W)&\longrightarrow&H^1(C,\HH)\\
+ \rotatebox{90}{$\simeq$}&&\rotatebox{90}{$\simeq$}\\
+ \trans &\xrightarrow{\ \rho\ }&H^2(S,\OO_S)
+\end{array}
+\]
+\hint{\bi{左の同型は、ファイバーの全成分と零切断に直交する類を取り出す。}
+{Leray picks out classes orthogonal to the fibre components and the section.}}
+\note{半安定退化なので $R^1g_*\Z=j_*W$。Leray で全成分に直交する類をファイバー類で割り、零切断に直交する代表を選ぶ。相対双対性から $\HH=K_C$。
+左の格子上の相対カップ積は符号を除いて K3 の交叉対。後で整数係数で使う。}
+\end{frame}
+
+\begin{frame}{\bi{Euler 完全列に周期を入れる}{The Euler sequence supplies a second direction}}
+\bi{もとの周期格子 $j_*W$ を $\OO(-2)$ に入れたまま、階数を一つ増やす。}
+   {Keep the periods $j_*W$ in $\OO(-2)$ and add one complex direction.}
+\[
+ 0\longrightarrow\underbrace{\oldp{\OO(-2)}}_{\HH}
+ \longrightarrow\underbrace{\OO(-1)\oplus\OO(-1)}_{\VV}
+ \longrightarrow\OO\longrightarrow0 .
+\]
+\bi{まず二周期で割り、アーベル群の層 $\QQ=\VV/j_*W$ を考える。}
+   {Divide by the two old periods in the category of abelian sheaves. Set $\QQ=\VV/j_*W$.}
+\[
+ \underbrace{H^0(C,\VV)}_{0}\longrightarrow
+ H^0(C,\QQ)\xrightarrow{\ \sim\ }
+ H^1(C,j_*W)\longrightarrow
+ \underbrace{H^1(C,\VV)}_{0}.
+\]
+\lead{\bi{従って、超越格子の各元が $\QQ$ の大域切断を一意に与える。}
+{Each class in $T(S)$ gives a unique global section of $\QQ$.}}
+\note{分裂した束なら $H^1$ が残って大域切断への持ち上げに障害が出る。
+Euler 列の中項はコホモロジーが全て消える。この段階で商は層であり、特異値上の商空間の良さは仮定していない。}
+\end{frame}
+
+\begin{frame}{\bi{大域切断を新しい周期として使う}{Two sections become two new periods}}
+\bi{$c_1,c_2$ を先ほどの交叉行列を与える向き付き基底とし、対応する切断を $s_1,s_2$ と書く。}
+   {Let $s_1,s_2$ correspond to the oriented basis $c_1,c_2$ with the Gram matrix above.}
+\[
+\begin{array}{ccccc}
+ H^0(C,\QQ)&\xrightarrow{\quad\sim\quad}& H^1(C,j_*W)&=&\trans\\
+ \downarrow &&\downarrow\rho\\
+ H^0(C,\OO)&\xrightarrow[\text{Euler}]{\quad\sim\quad}&H^1(C,\HH)&=&H^2(S,\OO_S).
+\end{array}
+\]
+\bi{従って $s_1,s_2$ の射影は、座標を選べば定数 $1,\tau$ となる。}
+   {In a suitable coordinate the sections project to the constants $1,\tau$.}
+\[
+ A_t=\frac{\VV_t/\kerW_t}{\Z s_1(t)+\Z s_2(t)},\qquad
+ 0\longrightarrow\oldp{S_t}\longrightarrow A_t\longrightarrow\focus E\longrightarrow0 .
+\]
+\hint{\bi{ここでは $t\in C^\circ$。階数 4 の格子で $\C^2$ を割っている。}
+{For $t\in C^\circ$ the four periods form a full lattice in $\C^2$.}}
+\note{縦矢印は $\QQ\to\OO$ と周期の包含から来る。Euler 列の接続写像の逆で定数に戻す。
+各 $s_i$ の局所持ち上げは重なりで $W$ の元だけ異なる。これが後半の接続写像を計算する。}
+\end{frame}
+
+\begin{frame}{\bi{$z$ を固定すると何が見えるか}{What do we see at a fixed value of $z$?}}
+\bi{Euler 列の局所分裂で $(z,w)\in\OO\oplus\HH$ と書く。重なりでの貼り合わせは}
+   {Split the Euler sequence locally and write $(z,w)\in\OO\oplus\HH$. On overlaps,}
+\[
+ (z,w)_\beta\longmapsto (z,w+zh_{\alpha\beta})_\alpha,
+ \qquad 0\ne[h]\in H^1(C,\HH).
+\]
+\begin{columns}[c,onlytextwidth]
+\begin{column}{.40\textwidth}
+\centering
+\begin{tikzpicture}[x=1.38cm,y=1.35cm,>=Latex,font=\small]
+\coordinate (a) at (1,0);\coordinate (b) at (.5,2.18);
+\fill[Rust!7] (0,0)--(a)--(1.5,2.18)--(b)--cycle;
+\foreach \i in {-1,0,1,2}{
+ \draw[Grey!45] (\i-.065,-.28)--(\i+.565,2.46);
+ \foreach \j in {0,1}{\fill[Grey] (\i+.5*\j,2.18*\j) circle(1.15pt);}}
+\foreach \j in {0,1}{\draw[Grey!45] (-1.14+.5*\j,2.18*\j)--(2.14+.5*\j,2.18*\j);}
+\draw[->,Rust,thick] (0,0)--(a) node[below right] {$1$};
+\draw[->,Rust,thick] (0,0)--(b) node[above] {$\tau$};
+\node[below left] at (0,0) {$0$};
+\fill[Sea] (.68,.93) circle(2pt) node[left] {$z$};
+\draw[->,Sea,thick] (.74,.93)--(1.68,.93) node[right] {$z+1$};
+\end{tikzpicture}
+\end{column}
+\begin{column}{.57\textwidth}
+\bi{$z=0$ では元の楕円曲面の正則値上の部分。一般の $z$ では平行移動で貼り直したトーサーが現れる。}
+   {At $z=0$ we see the original fibration over $C^\circ$. At a general $z$ the translations give a torsor.}
+\gap
+\bi{$s_1,s_2$ で割ると、貼り直しのパラメータ $z$ 自身が $\focus{E}$ を動く。}
+   {Quotienting by $s_1,s_2$ makes the parameter $z$ itself vary in $\focus{E}$.}
+\end{column}
+\end{columns}
+\note{図は固定楕円曲線の普遍被覆。$s_1$ は $z$ を 1 だけ動かすと同時に $w$ も動かすので積とは限らない。
+この記述は六つの特異ファイバーを入れる前のもの。}
+\end{frame}
+
+\begin{frame}{\bi{新しい周期は一周するとどうずれるか}{How do the new periods change around a loop?}}
+\bi{$B_t=H_1(A_t,\Z)$ とおく。新しい二周期を商で $e_1,e_2$ と書く。}
+   {Write $B_t=H_1(A_t,\Z)$. Denote the two new periods in the quotient by $e_1,e_2$.}
+\[
+ 0\longrightarrow\kerW\longrightarrow B\longrightarrow
+ \Lat=\Z\eone\oplus\Z\etwo\longrightarrow0 .
+\]
+\bi{$s_i$ の局所持ち上げの差は、まさに $c_i$ を表す $W$ 値コサイクル。}
+   {Local lifts of $s_i$ differ by the $W$-valued cocycle representing $c_i$.}
+\[
+ \focus{\delta}:\Lambda\xrightarrow{\ \sim\ }H^1(C,j_*W)=T(S),\qquad
+ e_i\longmapsto c_i .
+\]
+\bi{各特異値の円板上では持ち上げがあるので、局所的には整数係数で分裂する。}
+   {Each section lifts over a small disc at each cusp. Thus the sequence splits locally over $\Z$.}
+\hint{\bi{大域的なずれを測るこの同型が、後で $H_2$ を消す。}
+   {This global obstruction to splitting will account for the vanishing of $H_2$.}}
+\note{各点の局所持ち上げは特異値を含む小円板上で正則。従って不変周期格子を取った後も全射。
+$\delta$ は $j_*$ 後の完全列の接続写像。規約による共通符号は基底に吸収する。}
+\end{frame}
+
+\begin{frame}{\bi{体積形式は resolved conifold から来る}{The volume form comes from the resolved conifold}}
+\[
+ p:\Tot(\VV)=\Tot\bigl(\OO_{\PP^1}(-1)^{\oplus2}\bigr)\longrightarrow C
+\]
+\bi{$\det\VV=K_C$ なので、全空間の標準束が自明になる。}
+   {Since $\det\VV=K_C$, the total space has trivial canonical bundle.}
+\[
+ K_{\Tot(\VV)}=p^*(K_C\otimes\det\VV^\vee)\simeq\OO .
+\]
+\gap
+\bi{局所的に $\Omega=\dd t\wedge\dd z\wedge\dd w$ と書ける。四つの周期による平行移動はすべて $\Omega$ を保つ。}
+   {Locally $\Omega=\dd t\wedge\dd z\wedge\dd w$. Each period acts by a translation preserving $\Omega$.}
+\[
+  \dd t\wedge\dd(z+a(t))\wedge\dd(w+b(t))
+    =\oldp{\dd t\wedge\dd z\wedge\dd w}.
+\]
+\note{正則値上の商に体積形式が降りた。底を固定する平行移動なら保存するという事実は、最後の貼り替えでも使う。
+特異値では単元倍を許した座標でこの三形式の延長を確認する。}
+\end{frame}

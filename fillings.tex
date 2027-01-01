@@ -1,0 +1,229 @@
+% !TeX root = 2027-kobe.tex
+\section{\bi{六つの特異値と一つの正則値}{Six singular values and one regular value}}
+\begin{frame}{\bi{何本の円を潰す必要があるか}{How many circles must we kill?}}
+\bi{六つの特異値と正則値 $o$ のまわりで円板をくり抜く。残った底を $\Sigma$ とする。}
+   {Remove open discs around the six cusps and one regular value $o$. Call the remaining surface $\Sigma$.}
+\[
+ P=A|_\Sigma,\qquad \pi=\pi_1(\Sigma),\qquad
+ H_1(P,\Z)=H_1(\Sigma,\Z)\oplus B_\pi .
+\]
+\bi{零切断がある。ここで $B_\pi$ はモノドロミーで同一視したファイバーの一次ホモロジー。}
+   {The zero section splits off the base. The coinvariants $B_\pi$ identify fibre cycles under monodromy.}
+\[
+ \oldp{W_\pi=0}\quad\Longrightarrow\quad
+ B_\pi=\Lat,\qquad H_1(P,\Z)=\Z^6\oplus\focus{\Z^2}.
+\]
+\hint{\bi{$W_\pi\ne0$ なら、ある素数 $p$ で不変な非零の $p$ 等分点がある。
+これは $\MW(S)=0$ に反する。}
+{Nonzero $W_\pi$ would give an invariant point of order $p$ for some prime $p$, contradicting $\MW(S)=0$.}}
+\note{底は七つ穴の球面でグラフに縮む。零切断を使うと基本群が半直積となり、その可換化で上の式を得る。
+有限生成群 $W_\pi$ が非零なら、ある $\mathbf F_p$ への全射がある。交叉対の自己双対性により
+$W/pW$ の非零不変元を得る。有限エタールな $p$ 等分点の被覆の一枚が次数一となり、有理切断を与える。
+Shioda--Tate の自明格子で $\NS$ を割った群が零だった。}
+\end{frame}
+
+\begin{frame}{\bi{八枚の横断円板をどう配分するか}{Where should the eight transverse discs go?}}
+\bi{目標 $H_1(X)=H_2(X)=0$ を対 $(X,P)$ の完全列に入れてみる。係数は常に $\Z$。}
+   {Insert our target $H_1(X)=H_2(X)=0$ into the sequence of the pair $(X,P)$. We use integral coefficients.}
+\[
+ H_2(X)\longrightarrow H_2(X,P)\xrightarrow{\ \partial\ }
+ \underbrace{H_1(P)}_{\Z^8}\longrightarrow H_1(X).
+\]
+\bi{横断円板は、埋め戻すファイバーの既約成分一つにつき一枚。境界がメリディアン。}
+   {Each irreducible component contributes one transverse disc. Its boundary is a meridian.}
+\[
+ \underbrace{5\cdot1}_{5I_1}
+ \quad+\quad\underbrace{\focus{2}}_{I_{19}}
+ \quad+\quad\underbrace{1}_{o}
+ \quad=\quad 8 .
+\]
+\lead{\bi{二成分の差で $e_1$ を、正則値での貼り替えで $e_2$ を潰したい。}
+   {Use the two components to kill $e_1$ and the gluing at $o$ to kill $e_2$.}}
+\note{七つの中心ファイバーの和を $F$ とする。補集合は $P$ と同じホモトピー型。
+双対性で $H_2(X,P)=H^4(F)$。二重曲線は実二次元なので、正則部の各成分の向きが生成元を与える。
+ここは必要条件を先に考えている。この後、実際に基本群と第二ホモロジーが零になることを示す。}
+\end{frame}
+
+\begin{frame}{\bi{五つの節点はそのまま使える}{Keep the five nodal fibres}}
+\bi{$I_1$ のまわりでは、楕円曲面と $\C_z$ の積を二つの平行移動で割る。}
+   {Near each $I_1$, take the elliptic surface times $\C_z$ and divide by the two translations.}
+\[
+   (z,w)\longmapsto(z+\lambda_i,w+u_i(q)),
+   \qquad (\lambda_1,\lambda_2)=(1,\tau).
+\]
+\bi{$w$ 方向の移動は K3 の二形式が定める垂直ベクトル場の流れで、節点でも定義される。}
+   {Translation in $w$ is the flow of a vertical vector field defined by the K3 two-form. It extends over the node.}
+\[
+   q=xy,\qquad
+   \dd q\wedge\dd z\wedge\dlog x
+     =\dd x\wedge\dd y\wedge\dd z .
+\]
+\lead{\bi{中心は $E$ 上の既約な節点曲線の束。体積形式は零点なく延びる。}
+   {The centre is a nodal curve bundle over $E$. The volume form stays nonzero.}}
+\note{K3 の二形式を $\sigma$ とすると、$\iota_V\sigma=g^*\dd q$ で垂直ベクトル場が決まる。
+各ファイバーはコンパクトなので複素時間で完備であり、節点は固定される。商の固有性と自由性は $z$ の格子から従う。
+局所式では底の正則単元を省いた。零切断は中心の滑らかな点に届く。}
+\end{frame}
+
+\section{\bi{19 角形を二枚の Hopf 曲面に替える}{Replacing the 19-gon by two Hopf surfaces}}
+\begin{frame}{\bi{モノドロミーのずれを二つに分ける}{Split the monodromy jump into two steps}}
+\bi{$I_{19}$ の近傍で周期を次の形にとる。$q$ は底の局所座標、$v$ は正則。}
+   {Choose a base coordinate $q$ near $I_{19}$. The periods have the form below, with $v$ holomorphic.}
+\[
+ \oldp{k=(0,1)},\quad \oldp{b=\frac{19\log q}{2\pi i}\,k},\qquad
+ \eone=(1,0),\quad\etwo=(\tau,v(q)).
+\]
+\begin{columns}[c,onlytextwidth]
+\begin{column}{.44\textwidth}
+\centering
+\begin{tikzpicture}[x=.255cm,y=1.80cm,>=Latex,thick]
+  \foreach \i in {0,...,19}\fill[Grey!65] (\i,0) circle(1.1pt);
+  \draw[->,Sea] (0,0)--(19,0) node[midway,below] {$19k$};
+  \draw[->,Rust] (0,0)--(8,1) node[midway,above left] {$n_1$};
+  \draw[->,Rust] (8,1)--(19,0) node[midway,above right] {$n_2$};
+  \draw[Grey,densely dotted] (8,0)--(8,1);
+  \node[above] at (8,1) {$e_1+mk$};
+  \node[left] at (0,0) {$0$};
+\end{tikzpicture}
+\end{column}
+\begin{column}{.53\textwidth}
+\bi{$b$ は一周すると $19k$ だけずれる。途中で $e_1$ 方向へ一歩出て、戻る。}
+   {A loop adds $19k$ to $b$. Step once in the $e_1$ direction, then return.}
+\[
+ \begin{aligned}
+ n_1&=\phantom{-}e_1+mk,\\
+ n_2&=-e_1+(19-m)k .
+ \end{aligned}
+\]
+\end{column}
+\end{columns}
+\hint{\bi{$n_1+n_2=19k$ かつ $\det(n_1,n_2)=19$。$m$ は次の条件で選ぶ。}
+{We have $n_1+n_2=19k$ and $\det(n_1,n_2)=19$. We choose $m$ next.}}
+\note{消滅円の周期を 1 に規格化する。相棒の周期は $19\log q/(2\pi i)$ に正則項を加えたもの。
+その正則項は底の座標変更に吸収し、$w$ から $e_1$ の第二成分の $z$ 倍を引く。
+図は $k,e_1$ の張る実平面で、$m$ の値は模式的。}
+\end{frame}
+
+\begin{frame}{\bi{一方が縮み、他方が伸びるように選ぶ}{Make one direction contract and the other expand}}
+\bi{$(z,w)=\xi n_1+\eta n_2$ と書き、角方向 $n_1,n_2$ で割る。}
+   {Write $(z,w)=\xi n_1+\eta n_2$ and divide out the angular periods $n_1,n_2$.}
+\[
+ X=\exp(2\pi i\xi),\qquad Y=\exp(2\pi i\eta).
+\]
+\begin{center}
+\renewcommand{\arraystretch}{1.20}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\bi{残る周期}{Period} & $X$ & $Y$ & \bi{条件}{Multipliers}\\
+\midrule
+$k$ & $\zeta X$ & $\zeta Y$ & $\zeta=\exp(2\pi i/19)$\\
+$b$ & $qX$ & $qY$ & $0<|q|<1$\\
+$e_2$ & $\alpha X$ & $\beta Y$ & \focus{$|\alpha|<1<|\beta|$}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\bi{最後の不等式は $0<m-\operatorname{Im}v(0)/\operatorname{Im}\tau<19$ とすればよい。}
+   {The last inequality holds near $0$ if $0<m-\operatorname{Im}v(0)/\operatorname{Im}\tau<19$.}
+\note{$k=(n_1+n_2)/19$ より位数19の同時回転が残る。
+$b$ は両方向に一つずつ $q$ を掛ける。$e_2$ は二方向に逆の効果をもつ。
+長さ19の開区間には必ず整数があり、円板を縮めれば不等式は一様に保たれる。}
+\end{frame}
+
+\begin{frame}{\bi{対数座標で階段を描く}{Draw a staircase in logarithmic coordinates}}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{.46\textwidth}
+\centering\LogSteps
+\end{column}
+\begin{column}{.52\textwidth}
+\bi{破線は $b$、右下がりの矢印は $e_2$。どの軌道も階段の近くに代表をもつ。}
+   {The dashed diagonal represents $b$. The period $e_2$ moves down and right. Every orbit comes close to a step.}
+\gap
+\bi{横の辺と縦の辺に座標を一組ずつ加える。}
+   {Add a chart for each horizontal and vertical step.}
+\[
+ \begin{array}{ll}
+ \oldp{\longrightarrow} & (X,\ q/X,\ Y)\\[2pt]
+ \focus{\uparrow} & (Y,\ q/Y,\ X/q).
+ \end{array}
+\]
+\bi{いずれも $xx'=q,\ y\ne0$。}
+   {Both have $xx'=q,\ y\ne0$.}
+\end{column}
+\end{columns}
+\hint{\bi{$A=-\log|\alpha|>0,\ B=\log|\beta|>0$。一段進むごとに $(X,Y)$ を $(X/q,Y/q)$ に替える。}
+   {$A=-\log|\alpha|>0$ and $B=\log|\beta|>0$. Repeat with $(X/q,Y/q)$ on the next step.}}
+\note{右下がりの直線は単調な階段に一度だけ会う。最寄りの整数回の移動で誤差は一様有界。
+階段の各辺から有界距離という条件は対応する座標がコンパクト集合内にあることを意味する。
+$D$ が無限に伸びるとき、二重に極限のある点は隣り合う座標近傍の共通部分にある。固有性の詳細は予備。}
+\end{frame}
+
+\begin{frame}{\bi{階段の角に Hopf 曲面が現れる}{Each corner gives a Hopf surface}}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{.41\textwidth}
+\centering\DoubleGraph\par
+\smallskip
+\small\bi{中心ファイバーの双対グラフ}{Dual graph of the central fibre}
+\end{column}
+\begin{column}{.57\textwidth}
+\bi{角の両側から座標軸を一本ずつ加えると、原点を除いた $\C^2$ が得られる。}
+   {Each adjacent chart adds one coordinate axis. Together they give $\C^2\setminus\{0\}$.}
+\[
+ \oldp{(X,1/Y)}\qquad\focus{(q/X,Y)}
+\]
+\bi{一つ目では収縮 $(\alpha,\beta^{-1})$ と位数 19 の回転 $(\zeta,\zeta^{-1})$ で割る。}
+   {On the first, divide by the contraction $(\alpha,\beta^{-1})$ and the order-19 rotation $(\zeta,\zeta^{-1})$.}
+\end{column}
+\end{columns}
+\medskip
+\bi{二枚の二次 Hopf 曲面が二本の楕円曲線で交わる。各座標近傍で}
+   {Two secondary Hopf surfaces meet along two elliptic curves. In either chart}
+\[
+ \dd q\wedge\dlog X\wedge\dlog Y
+  =\pm\oldp{\dd x\wedge\dd x'\wedge\dlog y}\qquad (y\ne0).
+\]
+\note{各頂点は一成分、各辺は二重曲線を表す。二つ目で収縮を得るには $e_2$ の逆を使う。回転は原点以外で自由。
+座標軸から原点を除き、収縮と回転で割ると楕円曲線になる。
+行列式が19なので左辺はもとの三形式の正則単元倍。中心でも全空間は滑らか。}
+\end{frame}
+
+\begin{frame}{\bi{二成分のメリディアンの差が $e_1$ を潰す}{The difference of two meridians kills $e_1$}}
+\bi{横の辺の座標 $(x,x',y)=(X,q/X,Y)$ で、二つの横断円板をとる。}
+   {In the horizontal chart $(x,x',y)=(X,q/X,Y)$ take two transverse discs.}
+\[
+\begin{array}{c@{\quad}c@{\qquad}c@{\qquad}c}
+  & (X,Y)&(x,x',y)& q=0\\[2pt]
+ \mu &(1,1)& (1,q,1)&\oldp{H_1}\\
+ \mu'&(q,1)& (q,1,1)&\focus{H_2}
+\end{array}
+\]
+\bi{二つ目では $X$ が一周する。加法座標では変位が $(\log q/2\pi i)n_1$ になる。}
+   {On the second disc $X$ winds once. In additive coordinates the displacement is $(\log q/2\pi i)n_1$.}
+\[
+ \mu'\mu^{-1}=n_1=e_1+mk\ \longmapsto\ \eone\in B_\pi=\Lambda .
+\]
+\lead{\bi{二つとも円板の境界なので、この一周は全空間で消える。}
+   {Both meridians bound discs. Their difference kills the first new circle.}}
+\note{近くのファイバーの中で二つの基点を結ぶ際に、表示した変位の零倍から一倍までをたどる。
+この取り方で境界の基本群における積が $n_1$ になる。底のループを全て消した後、$k$ は余不変群で零。}
+\end{frame}
+
+\section{\bi{最後の貼り替え}{The last gluing}}
+\begin{frame}{\bi{滑らかなファイバーで $e_2$ を一周させる}{Wind once around $e_2$ at the smooth fibre}}
+\bi{このままでは零切断が残り、底の基本類を $H_2(X)$ に持ち上げてしまう。}
+   {The zero section would still lift the fundamental class of the base to $H_2(X)$.}
+\gap
+\bi{正則値 $o$ のまわりの穿孔円板で、円板側から外側へ次の平行移動で貼る。}
+   {Over a punctured disc at $o$, glue the inside to the outside by the translation}
+\[
+ u\longmapsto u+\frac{\log q}{2\pi i}\,\etwo(q).
+\]
+\bi{一周のずれは周期なので写像は一価。ファイバーは滑らかなままで、$\Omega$ も保たれる。}
+   {The jump is a period, so the map is single-valued. The fibre stays smooth and $\Omega$ is preserved.}
+\[
+ \underbrace{\mu_{\rm in}\,\mu_{\rm out}^{-1}}_{\bi{\text{内外の零切断の差}}{\text{change of zero section}}}
+   \ \longmapsto\ \etwo\in\Lambda .
+\]
+\note{ここだけは $q$ を $o$ の局所座標とする。$e_2(q)$ は円板上の周期への正則な持ち上げ。
+内側の切断は円板を張り、外側の切断のループも他の六つの関係から消える。
+滑らかなファイバーをそのまま使うので重複ファイバーは生じない。}
+\end{frame}

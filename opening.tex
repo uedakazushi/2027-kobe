@@ -1,0 +1,97 @@
+% !TeX root = 2027-kobe.tex
+\begingroup
+\setbeamercolor{background canvas}{bg=Ink}
+\setbeamercolor{normal text}{fg=white}
+\begin{frame}[plain]
+  \color{white}
+  {\color{Mint}\small Moduli spaces, singularities and related topics\par}
+  \vspace{9mm}
+  {\huge\bfseries
+    \bi{$S^3\times S^3$ 上の正則体積形式}
+       {A holomorphic volume form on $S^3\times S^3$}\par}
+  \vspace{2mm}
+  {\color{Mint}\large
+   \bi{楕円 K3 曲面の超越格子を使った構成}
+      {A construction from the transcendental lattice of an elliptic K3 surface}\par}
+  \vspace{10mm}
+  {\large\insertauthor}\quad{\small\insertinstitute}\par
+  \smallskip
+  {\small\itshape Kobe University,\quad 9 February 2027}
+  \note{三次元球面の積に、至る所消えない正則三形式を入れる。
+  四つの周期のうち二つは楕円曲線から、残る二つは K3 曲面の超越格子から来る。
+  その同じ二つの類が第二ホモロジーの計算でも働く。}
+\end{frame}
+\endgroup
+
+\section{\bi{問題}{The problem}}
+\begin{frame}{\bi{正則体積形式を持つ最小の例}{How small can the Betti numbers be?}}
+\bi{コンパクト複素三次元多様体 $X$ に正則体積形式 $\Omega$ があると}
+   {A holomorphic volume form $\Omega$ on a compact complex threefold $X$ gives}
+\[
+   \int_X\Omega\wedge\overline{\Omega}\ne0
+   \qquad\Longrightarrow\qquad
+   [\Omega], [\overline{\Omega}]\ \bi{\text{は一次独立}}{\text{are independent}}.
+\]
+\bi{単連結のもとで $b_2=0$ と $b_3=2$ を同時に実現できるか。}
+   {Can a simply connected example have both $b_2=0$ and $b_3=2$?}
+\gap
+\lead{\bi{定理}{Theorem}}\quad
+\bi{標準の滑らかな $S^3\times S^3$ 上に、至る所消えない正則三形式を持つ複素構造が存在する。}
+   {The standard smooth $S^3\times S^3$ admits a complex structure with a nowhere vanishing holomorphic three-form.}
+\credit{\srclink{https://mathoverflow.net/q/438252}{MathOverflow 438252} \quad
+\srclink{\refgeom}{\bi{構成稿}{Geometric construction}, Thm.~1.1}}
+\note{正則最高次形式は閉じている。体積積分が消えないので二つの類は互いに独立。
+有理 Betti 数の一致だけでは第二ホモロジーの捩れを検出できない。
+最後に微分同相型まで求める。}
+\end{frame}
+
+\begin{frame}{\bi{楕円曲線をもう一つ加える}{From elliptic fibres to complex two-tori}}
+\lead{Calabi--Eckmann}\quad
+\bi{二つの Hopf 束から作る主楕円束では}
+   {The two Hopf fibrations give a principal elliptic bundle.}
+\[
+ \pi:\SSS\longrightarrow\PP^1\times\PP^1,\qquad
+ K_X=\pi^*\OO(-2,-2),\qquad H^0(X,K_X)=0.
+\]
+\gap
+\lead{\bi{今回の構成}{Our construction}}\quad
+\bi{底を $C=\PP^1$ とし、一般ファイバーを複素二次元トーラスにする。}
+   {Over $C=\PP^1$, the general fibre is a complex two-torus.}
+\[
+ 0\longrightarrow
+ \underbrace{\oldp{S_t}}_{\bi{\text{動く楕円曲線}}{\text{varying elliptic curve}}}
+ \longrightarrow A_t\longrightarrow
+ \underbrace{\focus{E}}_{\bi{\text{固定楕円曲線}}{\text{fixed elliptic curve}}}
+ \longrightarrow0
+\]
+\bi{二つの楕円曲線を、一枚の K3 曲面から取り出す。}
+   {Both elliptic curves come from a single K3 surface.}
+\note{位相的にはどちらの標準束も自明。古典例では相対標準束は自明で、連結なファイバーを持つため射影公式が使える。今回の完全列は一般の一点で原点を選んで読む。
+全空間から固定楕円曲線への射は主張していない。}
+\end{frame}
+
+\begin{frame}{\bi{四つの周期はどこから来るか}{Where do the four periods come from?}}
+\bi{Engel は $S^6$ の構成で、各周期を幾何学的な操作として説明した。}
+   {Engel gave each period in the construction of $S^6$ a geometric meaning.}
+\medskip
+\begin{center}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & $S^6$ \ (Engel) & $\SSS$ \ \bi{（今回）}{(here)}\\
+\midrule
+\bi{出発点}{Surface}&\bi{有理楕円曲面}{Rational elliptic surface}&\bi{楕円 K3 曲面}{Elliptic K3 surface}\\
+\bi{二周期}{First pair}&\bi{楕円ファイバー}{Elliptic fibre}&\oldp{\bi{楕円ファイバー}{Elliptic fibre}}\\
+\bi{残る二周期}{Second pair}&
+\bi{$\C^\times$ の円と移動の持ち上げ}{A circle and a lifted translation}&
+\focus{\bi{超越格子の基底}{A basis of $T(S)$}}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\medskip
+\bi{四周期で割ったあと、どの円をどこで潰すかが全空間の位相を決める。}
+   {After taking the quotient, we must choose which circles collapse and where.}
+\credit{P.~Engel, \srclink{https://arxiv.org/abs/2609.38442}{\emph{Complex structures on $S^6$}}, \S\S1.2--2.}
+\note{Engel の第三周期は直線束の零切断を除いて生じる円、第四周期は切断に沿う平行移動の持ち上げ。
+今日は周期の構成、特異ファイバー、整数位相の順で説明する。}
+\end{frame}

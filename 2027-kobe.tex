@@ -1,0 +1,96 @@
+% 2027-01-01 / v1.0. Both editions are built by latexmk.
+\RequirePackage{fix-cm}
+\documentclass[11pt,aspectratio=169,professionalfonts]{beamer}
+\usefonttheme[onlymath]{serif}
+\usepackage{luatexja}
+\usepackage[no-math]{luatexja-fontspec}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows.meta}
+\setsansjfont{HaranoAjiGothic-Medium.otf}[BoldFont=HaranoAjiGothic-Bold.otf]
+\renewcommand{\kanjifamilydefault}{\gtdefault}
+\ifdefined\KobeEnglish
+  \newcommand{\bi}[2]{#2}
+\else
+  \newcommand{\bi}[2]{#1}
+\fi
+\ifdefined\KobeNotes
+  \setbeameroption{show notes}
+\else
+  \setbeameroption{hide notes}
+\fi
+\definecolor{Ink}{HTML}{172941}
+\definecolor{Sea}{HTML}{006F70}
+\definecolor{Rust}{HTML}{AE4425}
+\definecolor{Grey}{HTML}{53667B}
+\definecolor{Mint}{HTML}{89DFD3}
+\setbeamercolor{normal text}{fg=Ink,bg=white}
+\setbeamercolor{structure}{fg=Sea}
+\setbeamercolor{frametitle}{fg=Ink}
+\setbeamercolor{footline}{fg=Grey}
+\setbeamercolor{alerted text}{fg=Rust}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{footline}{size=\scriptsize}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frametitle}{%
+  \vskip3.2mm%
+  {\color{Sea}\scriptsize\bfseries\insertsectionhead\par}
+  \vskip1.4mm%
+  {\usebeamerfont{frametitle}\insertframetitle\par}%
+}
+\setbeamertemplate{footline}{%
+  \hbox to\paperwidth{\hskip9mm\usebeamerfont{footline}%
+    \usebeamercolor[fg]{footline}\insertshortauthor\hfill%
+    \insertframenumber\hskip9mm}\vskip2.7mm}
+\setbeamertemplate{note page}{%
+  \vskip3mm{\usebeamerfont{frametitle}\color{Ink}\insertframetitle}\par
+  \medskip{\color{Sea}\bfseries\insertframenumber\quad 講演メモ}\par
+  \medskip\small\insertnote}
+\setlength{\parskip}{0pt}
+\newcommand{\gap}{\par\vspace{.78em}}
+\newcommand{\lead}[1]{{\color{Sea}\bfseries #1}}
+\newcommand{\focus}[1]{{\color{Rust}#1}}
+\newcommand{\oldp}[1]{{\color{Sea}#1}}
+\newcommand{\hint}[1]{\par\medskip{\small\color{Grey}#1\par}}
+\newcommand{\credit}[1]{\par\medskip{\scriptsize\color{Grey}#1\par}}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\dlog}{\dd\!\log}
+\newcommand{\SSS}{S^3\!\times S^3}
+\newcommand{\ZZ}{\mathbf Z}
+\newcommand{\reg}{C^\circ}
+\newcommand{\jk}{j_*}
+\newcommand{\kerW}{\oldp{W}}
+\newcommand{\Lat}{\focus{\Lambda}}
+\newcommand{\trans}{\focus{T(S)}}
+\newcommand{\eone}{\focus{e_1}}
+\newcommand{\etwo}{\focus{e_2}}
+\DeclareMathOperator{\NS}{NS}
+\DeclareMathOperator{\MW}{MW}
+\DeclareMathOperator{\Tot}{Tot}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rk}{rk}
+\newcommand{\refgeom}{https://github.com/uedakazushi/s3xs3/blob/f8af01d574d8e51d2b900b9a75efc51acc322756/papers/s3xs3.tex}
+\newcommand{\reflean}{https://github.com/uedakazushi/s3xs3-lean/tree/d68b5e1d66b375a30fd9d46f106192698ff08a3f}
+\newcommand{\srclink}[2]{\href{#1}{\textcolor{Sea}{#2}}}
+\input{figures.tex}
+\title{\bi{三次元球面の積と正則体積形式}{A holomorphic volume form on the product of two three-spheres}}
+\author[\bi{植田一石}{Kazushi Ueda}]{\bi{植田一石}{Kazushi Ueda}}
+\institute{\bi{東京大学}{University of Tokyo}}
+\date{9 February 2027}
+\hypersetup{pdfsubject={Moduli spaces, singularities and related topics, Kobe University}}
+\begin{document}
+\input{opening.tex}
+\input{periods.tex}
+\input{fillings.tex}
+\input{topology.tex}
+\input{supplement.tex}
+\end{document}

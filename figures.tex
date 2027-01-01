@@ -1,0 +1,62 @@
+% 双対グラフでは頂点が既約成分、辺が交わりの連結成分を表す。
+\newcommand{\KThreeGraph}{%
+  \begin{tikzpicture}[font=\small,text=Ink,line cap=round,line join=round]
+    % 零切断が出会う成分を除いた鎖が A_{18}。
+    \foreach \i in {0,...,18}
+      \coordinate (v\i) at ({90-360*\i/19}:1.40);
+    \draw[Grey,line width=.85pt] (v18)--(v0)--(v1);
+    \draw[Sea,line width=1.05pt] (v1)
+      \foreach \i in {2,...,18}{--(v\i)};
+    \foreach \i in {1,...,18} \fill[Sea] (v\i) circle[radius=2.3pt];
+    \fill[Rust] (v0) circle[radius=2.7pt];
+    \node at (0,0) {$I_{19}$};
+    \draw[Rust,line width=.7pt,-{Latex[length=1.65mm]}]
+      (.73,1.89) node[right,text=Rust] {$O$} -- (.13,1.49);
+    \draw[Sea,line width=.65pt] (v5) -- ++(.40,0)
+      node[right,inner sep=2pt,text=Sea] {$A_{18}$};
+    % 五つの I_1 は各々一頂点と一本のループ。
+    \foreach \i in {-2,...,2}{
+      \draw[Grey,line width=.9pt] (1.05*\i,-1.87) circle[radius=.196];
+      \fill[Sea] (1.05*\i,-2.066) circle[radius=2.3pt];
+      \node[below,inner sep=3.1pt,font=\scriptsize] at (1.05*\i,-2.066) {$I_1$};
+    }
+  \end{tikzpicture}%
+}
+
+\newcommand{\LogSteps}{%
+  \begin{tikzpicture}[font=\scriptsize,text=Ink,line join=round,line cap=round,
+      axis/.style={Grey,line width=.55pt,-{Latex[length=1.6mm]}},
+      shiftarrow/.style={Ink,line width=.85pt,-{Latex[length=2.0mm]}}]
+    \def\stepD{2.80}
+    \draw[axis] (-.72,0) -- (5.32,0) node[below left,inner sep=3pt] {$a=-\log|X|$};
+    \draw[axis] (0,-.75) -- (0,3.67) node[above right,inner sep=1.6pt] {$d=-\log|Y|$};
+    \node[above left,inner sep=1.6pt] at (5.32,3.67) {$D=-\log|q|$};
+    \draw[Grey!60,densely dotted] (0,\stepD) -- (\stepD,\stepD);
+    \node[left] at (0,\stepD) {$D$};
+    \node[below] at (\stepD,0) {$D$};
+    \node[below left] at (0,0) {$0$};
+    \draw[Sea,line width=1.9pt] (0,0) -- (\stepD,0);
+    \draw[Rust,line width=1.9pt] (\stepD,0) -- (\stepD,\stepD);
+    \draw[Rust!70,line width=1.9pt] (0,-.72) -- (0,0);
+    \draw[Sea!70,line width=1.9pt] (\stepD,\stepD) -- (4.03,\stepD);
+    \draw[shiftarrow,dashed] (0,0) -- (\stepD,\stepD);
+    \node[above right,inner sep=2pt] at (\stepD,\stepD) {$(D,D)$};
+    \draw[shiftarrow] (.30,2.42) -- (2.24,.53);
+    \node at (1.40,.45) {$(A,-B)$};
+  \end{tikzpicture}%
+}
+
+\newcommand{\DoubleGraph}{%
+  \begin{tikzpicture}[font=\small,text=Ink,line cap=round]
+    \draw[Ink,line width=1pt]
+      (-2.15,0) .. controls (-1.22,1.37) and (1.22,1.37) .. (2.15,0)
+      node[midway,above,inner sep=3.8pt] {$E_0$};
+    \draw[Ink,line width=1pt]
+      (-2.15,0) .. controls (-1.22,-1.37) and (1.22,-1.37) .. (2.15,0)
+      node[midway,below,inner sep=3.8pt] {$E_\infty$};
+    \node[circle,draw=Sea,fill=Sea!8,line width=1pt,inner sep=1pt,
+          minimum size=9mm] at (-2.15,0) {$H_1$};
+    \node[circle,draw=Rust,fill=Rust!8,line width=1pt,inner sep=1pt,
+          minimum size=9mm] at (2.15,0) {$H_2$};
+  \end{tikzpicture}%
+}
